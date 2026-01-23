@@ -1,0 +1,579 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .container {
+        max-width: 1400px;
+        background: transparent;
+        box-shadow: none;
+        padding: 24px;
+    }
+
+    /* Layout */
+    .layout {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 24px;
+        min-height: calc(100vh - 48px);
+    }
+
+    .sidebar {
+        position: sticky;
+        top: 24px;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+        padding: 16px;
+        background: #111836;
+        border: 1px solid #203061;
+        border-radius: 12px;
+    }
+
+    .nav h2 {
+        font-size: 14px;
+        margin: 0 0 12px;
+        color: #b9c4ee;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+    }
+
+    .nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: #e8eefc;
+        border: 1px solid transparent;
+        font-weight: 500;
+    }
+
+    .nav a:hover {
+        background: #101a3f;
+        border-color: #2a366b;
+    }
+
+    .nav a.active {
+        background: linear-gradient(180deg, #1a2a66 0%, #162455 100%);
+        border-color: #2a366b;
+    }
+
+    .nav .icon {
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: .9;
+        flex-shrink: 0;
+    }
+
+    .nav .icon svg {
+        width: 100%;
+        height: 100%;
+        stroke: currentColor;
+    }
+
+    /* Header */
+    .pageHeader {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 20px;
+        background: radial-gradient(1200px 400px at 20% -10%, rgba(79, 124, 255, .25), transparent), #111836;
+        border: 1px solid #203061;
+        border-radius: 12px;
+    }
+
+    .pageTitle {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .stat-card {
+        background: linear-gradient(145deg, #121b3d, #0f1430);
+        border: 1px solid #2a366b;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .stat-label {
+        color: #95a2d9;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: #e8eefc;
+    }
+
+    .stat-change {
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .stat-change.positive {
+        color: #7ae582;
+    }
+
+    .stat-change.negative {
+        color: #ff9a9a;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .chart-card {
+        background: #111836;
+        border: 1px solid #203061;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .chart-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #e8eefc;
+    }
+
+    /* Task Status Distribution */
+    .status-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .status-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .status-label {
+        width: 100px;
+        font-size: 13px;
+        color: #b9c4ee;
+    }
+
+    .status-bar-wrap {
+        flex: 1;
+        height: 24px;
+        background: #0f1430;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .status-bar {
+        height: 100%;
+        border-radius: 6px;
+        transition: width 0.5s ease;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 8px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-bar.new {
+        background: linear-gradient(90deg, #6f7aca, #8b95d9);
+    }
+
+    .status-bar.todo {
+        background: linear-gradient(90deg, #4f7cff, #8fb2ff);
+    }
+
+    .status-bar.in_progress {
+        background: linear-gradient(90deg, #ffa726, #ffc46b);
+    }
+
+    .status-bar.review {
+        background: linear-gradient(90deg, #ab47bc, #c4a7ff);
+    }
+
+    .status-bar.done {
+        background: linear-gradient(90deg, #66bb6a, #7ae582);
+    }
+
+    .status-count {
+        width: 40px;
+        text-align: right;
+        font-size: 14px;
+        font-weight: 600;
+        color: #e8eefc;
+    }
+
+    /* Priority Distribution */
+    .priority-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    .priority-item {
+        text-align: center;
+        padding: 16px;
+        border-radius: 10px;
+        background: #0f1430;
+    }
+
+    .priority-count {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .priority-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #95a2d9;
+    }
+
+    .priority-urgent .priority-count {
+        color: #ff6b6b;
+    }
+
+    .priority-high .priority-count {
+        color: #ff9a9a;
+    }
+
+    .priority-medium .priority-count {
+        color: #ffc46b;
+    }
+
+    .priority-low .priority-count {
+        color: #7ae582;
+    }
+
+    /* Time Logged */
+    .time-stat {
+        text-align: center;
+        padding: 30px;
+    }
+
+    .time-value {
+        font-size: 48px;
+        font-weight: 800;
+        color: #8fb2ff;
+    }
+
+    .time-label {
+        font-size: 14px;
+        color: #95a2d9;
+        margin-top: 8px;
+    }
+
+    /* Recent Activity */
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 12px;
+        padding: 12px;
+        background: #0f1430;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .activity-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #192558;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        color: #e8eefc;
+        margin-bottom: 4px;
+    }
+
+    .activity-time {
+        color: #6f7aca;
+        font-size: 11px;
+    }
+
+    @media (max-width: 1024px) {
+        .layout {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            position: static;
+            max-height: none;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="nav">
+            <h2>Navigation</h2>
+            <a href="/dashboard"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>Dashboard</a>
+            <a href="/projects"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span>Projects</a>
+            <a href="/tasks"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Tasks</a>
+            <a href="/kanban"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18"></rect><rect x="14" y="3" width="7" height="18"></rect></svg></span>Kanban Board</a>
+            <a href="/analytics" class="active"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>Analytics</a>
+            <a href="/teams"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>Teams</a>
+        </div>
+    </aside>
+    <main>
+        <div class="pageHeader">
+            <h1 class="pageTitle">Analytics Dashboard</h1>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Tasks</div>
+                <div class="stat-value" id="totalTasks">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Completed</div>
+                <div class="stat-value" id="completedTasks">0</div>
+                <div class="stat-change positive" id="completionRate">0% completion rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value" id="inProgressTasks">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Overdue</div>
+                <div class="stat-value" id="overdueTasks">0</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title">Task Status Distribution</div>
+                <div class="status-bars" id="statusBars">
+                    <div style="color: #6f7aca; text-align: center; padding: 40px;">Loading...</div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Priority Breakdown</div>
+                <div class="priority-grid" id="priorityGrid">
+                    <div class="priority-item priority-urgent">
+                        <div class="priority-count" id="urgentCount">0</div>
+                        <div class="priority-label">Urgent</div>
+                    </div>
+                    <div class="priority-item priority-high">
+                        <div class="priority-count" id="highCount">0</div>
+                        <div class="priority-label">High</div>
+                    </div>
+                    <div class="priority-item priority-medium">
+                        <div class="priority-count" id="mediumCount">0</div>
+                        <div class="priority-label">Medium</div>
+                    </div>
+                    <div class="priority-item priority-low">
+                        <div class="priority-count" id="lowCount">0</div>
+                        <div class="priority-label">Low</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Total Time Logged</div>
+                <div class="time-stat">
+                    <div class="time-value" id="totalHours">0h</div>
+                    <div class="time-label">hours logged across all tasks</div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">Projects Overview</div>
+                <div class="status-bars" id="projectBars">
+                    <div style="color: #6f7aca; text-align: center; padding: 40px;">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Workload Section -->
+        <div class="charts-grid" style="margin-top: 16px;">
+            <div class="chart-card" style="grid-column: span 2;">
+                <div class="chart-title">Team Workload (Tasks per Member)</div>
+                <div class="status-bars" id="workloadBars">
+                    <div style="color: #6f7aca; text-align: center; padding: 40px;">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    (function () {
+        const token = localStorage.getItem('access_token');
+        if (!token) { window.location = '/login'; return; }
+        const authHeaders = { 'Authorization': 'Bearer ' + token };
+
+        async function fetchJSON(url, opts = {}) {
+            const res = await fetch(url, { ...opts, headers: { ...authHeaders, ...(opts.headers || {}) } });
+            if (res.status === 401) { localStorage.removeItem('access_token'); window.location = '/login'; return null; }
+            if (!res.ok) return null;
+            return res.json();
+        }
+
+        async function loadAnalytics() {
+            try {
+                // Load all tasks
+                const tasks = await fetchJSON('/api/v1/tasks?limit=1000') || [];
+                const projects = await fetchJSON('/api/v1/projects') || [];
+
+                // Calculate stats
+                const total = tasks.length;
+                const completed = tasks.filter(t => (t.status || '').toLowerCase() === 'done').length;
+                const inProgress = tasks.filter(t => (t.status || '').toLowerCase() === 'in_progress').length;
+                const now = new Date();
+                const overdue = tasks.filter(t => t.due_date && new Date(t.due_date) < now && (t.status || '').toLowerCase() !== 'done').length;
+
+                document.getElementById('totalTasks').textContent = total;
+                document.getElementById('completedTasks').textContent = completed;
+                document.getElementById('inProgressTasks').textContent = inProgress;
+                document.getElementById('overdueTasks').textContent = overdue;
+                document.getElementById('completionRate').textContent = total > 0 ? Math.round((completed / total) * 100) + '% completion rate' : '0% completion rate';
+
+                // Status distribution
+                const statusCounts = {
+                    new: 0, todo: 0, in_progress: 0, review: 0, done: 0
+                };
+                tasks.forEach(t => {
+                    const status = (t.status || 'new').toLowerCase().replace(/\s+/g, '_');
+                    if (statusCounts.hasOwnProperty(status)) statusCounts[status]++;
+                    else statusCounts.new++;
+                });
+
+                const maxStatus = Math.max(...Object.values(statusCounts), 1);
+                const statusLabels = { new: 'New', todo: 'To Do', in_progress: 'In Progress', review: 'Review', done: 'Done' };
+
+                document.getElementById('statusBars').innerHTML = Object.entries(statusCounts).map(([status, count]) => `
+        <div class="status-row">
+          <span class="status-label">${statusLabels[status]}</span>
+          <div class="status-bar-wrap">
+            <div class="status-bar ${status}" style="width: ${(count / maxStatus) * 100}%">${count > 0 ? count : ''}</div>
+          </div>
+          <span class="status-count">${count}</span>
+        </div>
+      `).join('');
+
+                // Priority distribution
+                const priorityCounts = { urgent: 0, high: 0, medium: 0, low: 0 };
+                tasks.forEach(t => {
+                    const priority = (t.priority || 'medium').toLowerCase();
+                    if (priorityCounts.hasOwnProperty(priority)) priorityCounts[priority]++;
+                    else priorityCounts.medium++;
+                });
+
+                document.getElementById('urgentCount').textContent = priorityCounts.urgent;
+                document.getElementById('highCount').textContent = priorityCounts.high;
+                document.getElementById('mediumCount').textContent = priorityCounts.medium;
+                document.getElementById('lowCount').textContent = priorityCounts.low;
+
+                // Load time logs for total hours
+                let totalHours = 0;
+                for (const task of tasks.slice(0, 50)) { // Limit to avoid too many requests
+                    try {
+                        const logs = await fetchJSON(`/api/v1/tasks/${task.id}/time-logs`);
+                        if (logs) {
+                            totalHours += logs.reduce((sum, l) => sum + (l.hours || 0), 0);
+                        }
+                    } catch (e) { }
+                }
+                document.getElementById('totalHours').textContent = totalHours.toFixed(1) + 'h';
+
+                // Projects overview
+                if (projects.length > 0) {
+                    const projectStats = await Promise.all(projects.slice(0, 5).map(async p => {
+                        const projectTasks = tasks.filter(t => t.project_id === p.id);
+                        const done = projectTasks.filter(t => (t.status || '').toLowerCase() === 'done').length;
+                        const progress = projectTasks.length > 0 ? Math.round((done / projectTasks.length) * 100) : 0;
+                        return { name: p.name, progress, total: projectTasks.length };
+                    }));
+
+                    document.getElementById('projectBars').innerHTML = projectStats.map(p => `
+          <div class="status-row">
+            <span class="status-label" style="width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${p.name}</span>
+            <div class="status-bar-wrap">
+              <div class="status-bar done" style="width: ${p.progress}%">${p.progress > 10 ? p.progress + '%' : ''}</div>
+            </div>
+            <span class="status-count">${p.total}</span>
+          </div>
+        `).join('');
+                } else {
+                    document.getElementById('projectBars').innerHTML = '<div style="color: #6f7aca; text-align: center; padding: 20px;">No projects yet</div>';
+                }
+
+                // Team workload - tasks per assigned user
+                const assigneeCounts = {};
+                tasks.forEach(t => {
+                    const assignee = t.assigned_to_username || t.assignee_name || 'Unassigned';
+                    assigneeCounts[assignee] = (assigneeCounts[assignee] || 0) + 1;
+                });
+
+                const workloadBars = document.getElementById('workloadBars');
+                if (Object.keys(assigneeCounts).length > 0) {
+                    const maxWorkload = Math.max(...Object.values(assigneeCounts), 1);
+                    const sortedAssignees = Object.entries(assigneeCounts).sort((a, b) => b[1] - a[1]);
+
+                    workloadBars.innerHTML = sortedAssignees.slice(0, 10).map(([name, count]) => {
+                        const barColor = count > 10 ? 'linear-gradient(90deg, #ff6b6b, #ff9a9a)' :
+                            count > 5 ? 'linear-gradient(90deg, #ffa726, #ffc46b)' :
+                                'linear-gradient(90deg, #66bb6a, #7ae582)';
+                        return `
+                        <div class="status-row">
+                            <span class="status-label" style="width: 120px; overflow: hidden; text-overflow: ellipsis;">${name}</span>
+                            <div class="status-bar-wrap">
+                                <div class="status-bar" style="width: ${(count / maxWorkload) * 100}%; background: ${barColor};">${count > 0 ? count : ''}</div>
+                            </div>
+                            <span class="status-count">${count}</span>
+                        </div>`;
+                    }).join('');
+                } else {
+                    workloadBars.innerHTML = '<div style="color: #6f7aca; text-align: center; padding: 20px;">No task assignments yet</div>';
+                }
+
+            } catch (e) {
+                console.error('Failed to load analytics:', e);
+            }
+        }
+
+        loadAnalytics();
+    })();
+</script>
+{% endblock %}

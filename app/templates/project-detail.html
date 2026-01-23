@@ -1,0 +1,668 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* Dark theme to match dashboard */
+  body {
+    background: #0b1020;
+    color: #e8eefc;
+  }
+
+  .container {
+    max-width: 1100px;
+    background: transparent;
+    box-shadow: none;
+    padding: 24px;
+  }
+
+  .btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #4f7cff;
+    color: white;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .btn.secondary {
+    background: #1b254f;
+    color: #cdd8ff;
+    border: 1px solid #2a366b;
+  }
+
+  .btn.small {
+    padding: 8px 16px;
+    font-size: 13px;
+    white-space: nowrap;
+    width: auto;
+    min-width: 100px;
+  }
+
+  .muted {
+    color: #95a2d9;
+  }
+
+  .accent {
+    color: #8fb2ff;
+  }
+
+  /* Header */
+  .page-header {
+    margin-bottom: 24px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    color: #e8eefc;
+  }
+
+  .page-subtitle {
+    color: #95a2d9;
+    margin: 0;
+  }
+
+  .page-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 16px;
+  }
+
+  /* Tasks */
+  .task-card {
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+
+  .task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-color: #3a4a7b;
+  }
+
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .task-title {
+    font-weight: 600;
+    color: #e8eefc;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .task-meta {
+    display: grid;
+    gap: 12px;
+    color: #95a2d9;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .task-priority {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .priority-high {
+    background: rgba(255, 59, 48, 0.15);
+    color: #ff9a9a;
+  }
+
+  .priority-medium {
+    background: rgba(255, 149, 0, 0.15);
+    color: #ffc46b;
+  }
+
+  .priority-low {
+    background: rgba(52, 199, 89, 0.15);
+    color: #7ae582;
+  }
+
+  /* Status */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #1a2a66;
+    color: #8fb2ff;
+    border: 1px solid #2a366b;
+  }
+
+  /* Task form */
+  .task-form {
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 24px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #b9c4ee;
+    font-size: 14px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #2a366b;
+    background: #0f1430;
+    color: #e8eefc;
+    font-size: 14px;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+  }
+</style>
+
+<a href="/projects"
+  style="display: inline-flex; align-items: center; gap: 6px; color: #8fb2ff; text-decoration: none; margin-bottom: 16px; font-size: 14px;">←
+  Back to Projects</a>
+
+<div class="page-header">
+  <h1 class="page-title" id="projectName">Project Name</h1>
+  <p class="page-subtitle" id="projectTeam">Team: Loading...</p>
+</div>
+
+<div class="page-actions">
+  <h2 style="margin: 0;">Tasks</h2>
+  <div class="filters" style="display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap;">
+    <select id="statusFilter" class="form-control" style="width: auto;">
+      <option value="">All Statuses</option>
+      <option value="todo">To Do</option>
+      <option value="in_progress">In Progress</option>
+      <option value="done">Done</option>
+    </select>
+    <select id="priorityFilter" class="form-control" style="width: auto;">
+      <option value="">All Priorities</option>
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
+    <button class="btn secondary small" id="exportExcel" title="Export to Excel">
+      <span style="display: flex; align-items: center; gap: 6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg> Excel
+      </span>
+    </button>
+    <button class="btn secondary small" id="exportPdf" title="Export to PDF">
+      <span style="display: flex; align-items: center; gap: 6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> PDF
+      </span>
+    </button>
+    <button class="btn small" id="createTaskBtn">+ New Task</button>
+  </div>
+</div>
+
+<div id="tasksList">
+  <!-- Tasks will be loaded here -->
+  <div class="task-card">
+    <div class="task-header">
+      <h3 class="task-title">Loading tasks...</h3>
+    </div>
+  </div>
+</div>
+
+<!-- Create Task Form (initially hidden) -->
+<div id="taskForm" class="task-form" style="display: none;">
+  <h3>Create New Task</h3>
+  <form id="createTaskForm">
+    <div class="form-group">
+      <label for="taskTitle">Title</label>
+      <input type="text" id="taskTitle" class="form-control" required>
+    </div>
+    <div class="form-group">
+      <label for="taskDescription">Description</label>
+      <textarea id="taskDescription" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label for="taskStatus">Status</label>
+        <select id="taskStatus" class="form-control" required>
+          <option value="todo">To Do</option>
+          <option value="in_progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="taskPriority">Priority</label>
+        <select id="taskPriority" class="form-control" required>
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label for="taskDueDate">Due Date</label>
+        <input type="datetime-local" id="taskDueDate" class="form-control">
+      </div>
+      <div class="form-group col-md-6">
+        <label for="taskAssignedTo">Assigned To</label>
+        <select id="taskAssignedTo" class="form-control">
+          <option value="">Unassigned</option>
+          <option value="">Select a team member</option>
+          <!-- Team members will be populated here -->
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn secondary" id="cancelTaskBtn">Cancel</button>
+      <button type="submit" class="btn" id="submitTaskBtn">Create Task</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    const token = localStorage.getItem('access_token');
+    if (!token) { window.location = '/login'; return; }
+    const authHeaders = {
+      'Authorization': 'Bearer ' + token,
+      'Content-Type': 'application/json'
+    };
+
+    // DOM Elements
+    const tasksList = document.getElementById('tasksList');
+    const createTaskBtn = document.getElementById('createTaskBtn');
+    const taskForm = document.getElementById('taskForm');
+    const cancelTaskBtn = document.getElementById('cancelTaskBtn');
+    const createTaskForm = document.getElementById('createTaskForm');
+    const projectName = document.getElementById('projectName');
+    const projectTeam = document.getElementById('projectTeam');
+    const statusFilter = document.getElementById('statusFilter');
+    const priorityFilter = document.getElementById('priorityFilter');
+
+    // Store tasks and team members for filtering
+    let allTasks = [];
+    let teamMembers = [];
+
+    // Get project ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const projectId = urlParams.get('id');
+
+    if (!projectId) {
+      window.location = '/projects';
+      return;
+    }
+
+    // Fetch project details
+    async function fetchProject() {
+      try {
+        const res = await fetch(`/api/v1/projects/${projectId}`, {
+          headers: authHeaders
+        });
+
+        if (!res.ok) throw new Error('Failed to load project');
+
+        const project = await res.json();
+        projectName.textContent = project.name;
+
+        // Fetch team details and members
+        const [teamRes, membersRes] = await Promise.all([
+          fetch(`/api/v1/teams/${project.team_id}`, { headers: authHeaders }),
+          fetch(`/api/v1/teams/${project.team_id}/members`, { headers: authHeaders })
+        ]);
+
+        if (teamRes.ok) {
+          const team = await teamRes.json();
+          projectTeam.textContent = `Team: ${team.name}`;
+        }
+
+        if (membersRes.ok) {
+          teamMembers = await membersRes.json();
+          updateTeamMembersDropdown();
+        }
+
+        return project;
+      } catch (error) {
+        console.error('Error loading project:', error);
+        tasksList.innerHTML = `
+        <div class="task-card">
+          <div class="task-header">
+            <h3 class="task-title">Error loading project</h3>
+          </div>
+          <p>${error.message}</p>
+        </div>
+      `;
+        return null;
+      }
+    }
+
+    // Fetch tasks for the project
+    async function fetchTasks() {
+      try {
+        const res = await fetch(`/api/v1/tasks?project_id=${projectId}`, {
+          headers: authHeaders
+        });
+
+        if (!res.ok) throw new Error('Failed to load tasks');
+
+        allTasks = await res.json();
+        applyFilters();
+        return allTasks;
+      } catch (error) {
+        console.error('Error loading tasks:', error);
+        tasksList.innerHTML = `
+        <div class="task-card">
+          <div class="task-header">
+            <h3 class="task-title">Error loading tasks</h3>
+          </div>
+          <p>${error.message}</p>
+        </div>
+      `;
+        return [];
+      }
+    }
+
+    // Render tasks
+    function renderTasks(tasks) {
+      if (!tasks || tasks.length === 0) {
+        tasksList.innerHTML = `
+        <div class="task-card" style="cursor: default;">
+          <div class="task-header">
+            <h3 class="task-title">No tasks yet</h3>
+          </div>
+          <p>Create your first task to get started.</p>
+        </div>
+      `;
+        return;
+      }
+
+      tasksList.innerHTML = tasks.map(task => `
+      <a href="/task-detail?id=${task.id}" class="task-card">
+        <div class="task-header">
+          <h3 class="task-title">${task.title}</h3>
+          <span class="priority-${task.priority} task-priority">
+            ${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}
+          </span>
+        </div>
+        ${task.description ? `<p>${task.description}</p>` : ''}
+        <div class="task-meta">
+          <span>Status: <span class="status-badge">${task.status || 'Not Started'}</span></span>
+          <span>Due: ${task.due_date || 'No due date'}</span>
+          <span>Created: ${new Date(task.created_at).toLocaleDateString()}</span>
+        </div>
+      </a>
+    `).join('');
+    }
+
+    // Toggle task form
+    function toggleTaskForm(show = true) {
+      taskForm.style.display = show ? 'block' : 'none';
+      createTaskBtn.style.display = show ? 'none' : 'block';
+
+      if (show) {
+        // Reset form
+        createTaskForm.reset();
+        // Focus on the first input
+        const firstInput = createTaskForm.querySelector('input, textarea, select');
+        if (firstInput) firstInput.focus();
+      }
+    }
+
+    // Event Listeners
+    createTaskBtn.addEventListener('click', () => toggleTaskForm(true));
+    cancelTaskBtn.addEventListener('click', () => toggleTaskForm(false));
+
+    taskForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn = taskForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating...';
+
+      // Get form values
+      const title = document.getElementById('taskTitle').value.trim();
+      const description = document.getElementById('taskDescription').value.trim();
+      const priority = document.getElementById('taskPriority').value;
+      const status = document.getElementById('taskStatus').value;
+      const dueDate = document.getElementById('taskDueDate').value;
+      const assignedToSelect = document.getElementById('taskAssignedTo');
+      const assignedTo = assignedToSelect.value;
+
+      if (!title) {
+        alert('Please enter a task title');
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+        return;
+      }
+
+      try {
+        const taskData = {
+          title: title,
+          description: description || '',
+          priority: priority || 'medium',
+          status: status || 'todo',
+          project_id: parseInt(projectId),
+          due_date: dueDate || null,
+          assigned_to: assignedTo ? parseInt(assignedTo) : null,
+          assigned_to_username: assignedTo ? assignedToSelect.options[assignedToSelect.selectedIndex].text : null
+        };
+
+        console.log('Sending task data:', taskData);
+
+        const response = await fetch('/api/v1/tasks', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(taskData)
+        });
+
+        // Handle response without assuming it's JSON
+        const responseText = await response.text();
+        let responseData = {};
+
+        try {
+          responseData = responseText ? JSON.parse(responseText) : {};
+        } catch (e) {
+          console.warn('Could not parse response as JSON:', responseText);
+        }
+
+        if (!response.ok) {
+          console.error('Error response:', response.status, response.statusText, responseData);
+          throw new Error(responseData.detail || 'Failed to create task');
+        }
+
+        // If we get here, the task was created successfully
+        // Even if we couldn't parse the response, we'll assume success if we get a 200-299 status
+
+        // Reset form and refresh tasks
+        toggleTaskForm(false);
+        await fetchTasks();
+
+        // Reset the assigned to dropdown
+        document.getElementById('taskAssignedTo').value = '';
+
+      } catch (error) {
+        console.error('Error creating task:', error);
+        alert(`Error: ${error.message}`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
+    });
+
+    // Apply filters to tasks
+    function applyFilters() {
+      let filteredTasks = [...allTasks];
+
+      // Apply status filter
+      if (statusFilter.value) {
+        filteredTasks = filteredTasks.filter(task => task.status === statusFilter.value);
+      }
+
+      // Apply priority filter
+      if (priorityFilter.value) {
+        filteredTasks = filteredTasks.filter(task => task.priority === priorityFilter.value);
+      }
+
+      renderTasks(filteredTasks);
+    }
+
+    // Event listeners for filters
+    statusFilter.addEventListener('change', applyFilters);
+    priorityFilter.addEventListener('change', applyFilters);
+
+    // Export handlers
+    const exportExcel = document.getElementById('exportExcel');
+    const exportPdf = document.getElementById('exportPdf');
+
+    async function downloadExport(type) {
+      const btn = type === 'excel' ? exportExcel : exportPdf;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<span>Exporting...</span>';
+      btn.disabled = true;
+
+      try {
+        // Use tasks export endpoint with project_id filter
+        const qs = new URLSearchParams();
+        qs.set('project_id', projectId);
+        if (statusFilter.value) qs.set('status_filter', statusFilter.value);
+
+        const endpoint = type === 'excel' ? '/api/v1/tasks/export/excel' : '/api/v1/tasks/export/pdf';
+        const response = await fetch(endpoint + '?' + qs.toString(), {
+          headers: authHeaders
+        });
+
+        if (!response.ok) throw new Error('Export failed');
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = type === 'excel' ? `project_tasks_export.xlsx` : `project_tasks_export.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      } catch (e) {
+        alert('Export failed: ' + e.message);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    exportExcel.addEventListener('click', () => downloadExport('excel'));
+    exportPdf.addEventListener('click', () => downloadExport('pdf'));
+
+    // Update team members dropdown
+    function updateTeamMembersDropdown() {
+      const select = document.getElementById('taskAssignedTo');
+      // Clear existing options except the first one (Unassigned)
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+
+      if (!teamMembers || teamMembers.length === 0) {
+        console.warn('No team members found');
+        return;
+      }
+
+      // Add team members to the dropdown
+      teamMembers.forEach(member => {
+        // Skip if member doesn't have user data
+        if (!member.user) {
+          console.warn('No user data for team member:', member);
+          return;
+        }
+
+        const option = document.createElement('option');
+        option.value = member.user.id;
+
+        // Get the best display name from user data
+        const user = member.user;
+        let displayName = 'Unnamed User';
+
+        if (user.username) {
+          displayName = user.username;
+        } else if (user.full_name) {
+          displayName = user.full_name;
+        } else if (user.email) {
+          displayName = user.email.split('@')[0];
+        }
+
+        option.textContent = displayName;
+        option.setAttribute('data-username', displayName);
+        select.appendChild(option);
+      });
+
+      // If there's only one team member, select them by default
+      if (teamMembers.length === 1 && teamMembers[0].user) {
+        select.value = teamMembers[0].user.id;
+      }
+    }
+
+    // Initialize
+    async function init() {
+      try {
+        await fetchProject();
+        await fetchTasks();
+
+        // Always reload team members to ensure we have the latest data
+        console.log('Loading team members...');
+        const project = await fetchProject();
+        if (project && project.team_id) {
+          try {
+            const membersRes = await fetch(`/api/v1/teams/${project.team_id}/members`, {
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+
+            if (membersRes.ok) {
+              teamMembers = await membersRes.json();
+              console.log('Team members loaded:', teamMembers);
+              updateTeamMembersDropdown();
+            } else {
+              console.error('Failed to load team members:', await membersRes.text());
+            }
+          } catch (error) {
+            console.error('Error loading team members:', error);
+          }
+        }
+      } catch (error) {
+        console.error('Error during initialization:', error);
+      }
+    }
+
+    init();
+  })();
+</script>
+
+{% endblock %}

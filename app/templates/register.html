@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Create account</h1>
+<form id="regForm">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required />
+
+  <label for="username">Username</label>
+  <input id="username" name="username" type="text" required />
+
+  <label for="full_name">Full name</label>
+  <input id="full_name" name="full_name" type="text" />
+
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" required />
+
+  <button id="submitBtn" type="submit">Register</button>
+  <div id="msg" class="muted"></div>
+</form>
+<div class="muted">Already have an account? <a href="/login">Login</a></div>
+<script>
+const form = document.getElementById('regForm');
+const btn = document.getElementById('submitBtn');
+const msg = document.getElementById('msg');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  msg.textContent = '';
+  btn.disabled = true;
+  try {
+    const payload = {
+      email: document.getElementById('email').value.trim(),
+      username: document.getElementById('username').value.trim(),
+      full_name: document.getElementById('full_name').value.trim(),
+      password: document.getElementById('password').value
+    };
+    // First, create the user
+    const userRes = await fetch('/api/v1/users/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    
+    if (!userRes.ok) {
+      const text = await userRes.text();
+      throw new Error(text || `Register failed (${userRes.status})`);
+    }
+    
+    // Then, log the user in using the same format as the login page
+    const loginRes = await fetch('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: payload.email,
+        password: payload.password
+      })
+    });
+    
+    if (!loginRes.ok) {
+      // If login fails after registration, still show success but ask user to log in
+      msg.className = 'success';
+      msg.textContent = 'Account created! Please log in.';
+      return;
+    }
+    
+    // Store the access token and redirect to dashboard
+    const data = await loginRes.json();
+    localStorage.setItem('access_token', data.access_token);
+    window.location.href = '/dashboard';
+  } catch (err) {
+    msg.className = 'error';
+    msg.textContent = err.message || 'Register failed';
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

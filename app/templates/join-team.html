@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .container {
+        max-width: 500px;
+        background: transparent;
+        padding: 24px;
+    }
+
+    .surface {
+        background: #111836;
+        border: 1px solid #203061;
+        border-radius: 12px;
+        padding: 32px;
+        text-align: center;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 8px;
+        background: #4f7cff;
+        color: white;
+        font-weight: 600;
+        border: 0;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .title {
+        font-size: 24px;
+        font-weight: 800;
+        margin: 0 0 8px;
+    }
+
+    .subtitle {
+        color: #95a2d9;
+        margin: 0 0 24px;
+    }
+
+    .team-info {
+        background: #0f1430;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+    }
+
+    .team-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #e8eefc;
+        margin-bottom: 4px;
+    }
+
+    .team-desc {
+        font-size: 14px;
+        color: #6f7aca;
+    }
+
+    .message {
+        padding: 16px;
+        border-radius: 8px;
+        margin-top: 16px;
+    }
+
+    .message.success {
+        background: rgba(52, 199, 89, 0.15);
+        color: #7ae582;
+    }
+
+    .message.error {
+        background: rgba(255, 59, 48, 0.15);
+        color: #ff9a9a;
+    }
+</style>
+
+<div class="surface">
+    <h1 class="title">Join Team</h1>
+    <p class="subtitle">You've been invited to join a team</p>
+
+    <div id="teamInfo" class="team-info" style="display: none;">
+        <div class="team-name" id="teamName"></div>
+        <div class="team-desc" id="teamDesc"></div>
+    </div>
+
+    <button class="btn" id="joinBtn" disabled>Join Team</button>
+
+    <div id="message" class="message" style="display: none;"></div>
+</div>
+
+<script>
+    (function () {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            localStorage.setItem('redirect_after_login', window.location.href);
+            window.location = '/login';
+            return;
+        }
+        const authHeaders = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+
+        const teamInfo = document.getElementById('teamInfo');
+        const teamName = document.getElementById('teamName');
+        const teamDesc = document.getElementById('teamDesc');
+        const joinBtn = document.getElementById('joinBtn');
+        const message = document.getElementById('message');
+
+        function showMessage(text, isError = false) {
+            message.textContent = text;
+            message.className = 'message ' + (isError ? 'error' : 'success');
+            message.style.display = 'block';
+        }
+
+        async function loadTeamByCode() {
+            if (!code) {
+                showMessage('Invalid invite link', true);
+                return;
+            }
+
+            try {
+                // Try to find team by ID (code might be team ID)
+                const teamId = parseInt(code) || 0;
+                if (teamId) {
+                    const res = await fetch('/api/v1/teams/' + teamId, { headers: authHeaders });
+                    if (res.ok) {
+                        const team = await res.json();
+                        teamName.textContent = team.name;
+                        teamDesc.textContent = team.description || 'No description';
+                        teamInfo.style.display = 'block';
+                        joinBtn.disabled = false;
+                        joinBtn.dataset.teamId = team.id;
+                        return;
+                    }
+                }
+
+                // Otherwise look for team by invite code
+                const allTeams = await fetch('/api/v1/teams/', { headers: authHeaders }).then(r => r.json());
+                const team = allTeams.find(t => t.invite_code === code);
+
+                if (team) {
+                    teamName.textContent = team.name;
+                    teamDesc.textContent = team.description || 'No description';
+                    teamInfo.style.display = 'block';
+                    joinBtn.disabled = false;
+                    joinBtn.dataset.teamId = team.id;
+                } else {
+                    showMessage('Team not found or invite link expired', true);
+                }
+            } catch (e) {
+                showMessage('Failed to load team: ' + e.message, true);
+            }
+        }
+
+        joinBtn.addEventListener('click', async () => {
+            const teamId = joinBtn.dataset.teamId;
+            if (!teamId) return;
+
+            joinBtn.disabled = true;
+            joinBtn.textContent = 'Joining...';
+
+            try {
+                const res = await fetch('/api/v1/teams/join', {
+                    method: 'POST',
+                    headers: authHeaders,
+                    body: JSON.stringify({ team_id: parseInt(teamId) })
+                });
+
+                if (res.ok) {
+                    showMessage('Successfully joined the team!');
+                    setTimeout(() => { window.location = '/team-detail?id=' + teamId; }, 1500);
+                } else {
+                    const data = await res.json();
+                    showMessage(data.detail || 'Failed to join team', true);
+                    joinBtn.disabled = false;
+                    joinBtn.textContent = 'Join Team';
+                }
+            } catch (e) {
+                showMessage('Failed to join team', true);
+                joinBtn.disabled = false;
+                joinBtn.textContent = 'Join Team';
+            }
+        });
+
+        loadTeamByCode();
+    })();
+</script>
+{% endblock %}

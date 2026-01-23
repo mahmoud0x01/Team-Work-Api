@@ -1,0 +1,688 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* Dark theme to match dashboard */
+  body {
+    background: #0b1020;
+    color: #e8eefc;
+  }
+
+  .container {
+    max-width: 1200px;
+    background: transparent;
+    box-shadow: none;
+    padding: 24px;
+  }
+
+  .light {
+    color: #e8eefc;
+  }
+
+  /* keep wrapper but use dark palette */
+  .light .surface {
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  }
+
+  .light .muted {
+    color: #95a2d9;
+  }
+
+  .light .accent {
+    color: #8fb2ff;
+  }
+
+  .light .border {
+    border: 1px solid #203061;
+    border-radius: 12px;
+  }
+
+  .btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #4f7cff;
+    color: white;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .btn.secondary {
+    background: #1b254f;
+    color: #cdd8ff;
+    border: 1px solid #2a366b;
+  }
+
+  /* Header */
+  .pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    background: radial-gradient(1200px 400px at 20% -10%, rgba(79, 124, 255, .25), transparent), #111836;
+    border: 1px solid #203061;
+  }
+
+  .pageTitle {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: #e8eefc;
+  }
+
+  .pageSub {
+    margin: 4px 0 0;
+  }
+
+  /* Stats summary */
+  .statsRow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  .statCard {
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+  }
+
+  .statLabel {
+    color: #95a2d9;
+    font-size: 13px;
+  }
+
+  .statValue {
+    font-size: 24px;
+    font-weight: 800;
+    color: #e8eefc;
+  }
+
+  .statIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8fb2ff;
+  }
+
+  .statIcon svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+  }
+    background: #192558;
+    color: #8fb2ff;
+    border: 1px solid #2a366b;
+  }
+
+  /* Cards grid */
+  .cards {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+
+  .card {
+    position: relative;
+    padding: 18px;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+    background: #111836;
+    border: 1px solid #2a366b;
+    border-radius: 12px;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  }
+
+  .cardTitle {
+    font-weight: 800;
+    font-size: 18px;
+    margin: 0 0 4px;
+    color: #e8eefc;
+  }
+
+  .meta {
+    color: #95a2d9;
+    font-size: 13px;
+  }
+
+  .statusChip {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #192558;
+    color: #b9c4ee;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #2a366b;
+  }
+
+  .progressWrap {
+    margin-top: 14px;
+  }
+
+  .progressWrap {
+    margin-top: 14px;
+  }
+
+  .progressLabelRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #b9c4ee;
+    font-size: 13px;
+  }
+
+  .progressBar {
+    margin-top: 8px;
+    width: 100%;
+    height: 8px;
+    background: #0b1020;
+    border: 1px solid #22305f;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progressFill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4f7cff, #7aa2ff);
+  }
+
+  .footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    color: #95a2d9;
+    font-size: 12px;
+  }
+
+  .footer span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .empty {
+    margin-top: 18px;
+    padding: 20px;
+    text-align: center;
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+    color: #95a2d9;
+  }
+
+  @media (max-width: 1100px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+
+    .statsRow {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Modal */
+  .modalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  .modal {
+    width: 520px;
+    max-width: 92vw;
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+    overflow: hidden;
+  }
+
+  .modalHeader {
+    padding: 14px 16px;
+    border-bottom: 1px solid #203061;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modalTitle {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .modalBody {
+    padding: 16px;
+  }
+
+  .row {
+    margin-bottom: 12px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #b9c4ee;
+  }
+
+  input[type="text"],
+  textarea,
+  select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #2a366b;
+    background: #0f1430;
+    color: #e8eefc;
+  }
+
+  textarea {
+    min-height: 88px;
+    resize: vertical;
+  }
+
+  .modalActions {
+    padding: 14px 16px;
+    border-top: 1px solid #203061;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+</style>
+
+<style>
+  /* Sidebar layout to match dashboard */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    min-height: calc(100vh - 48px);
+    align-items: start;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 16px;
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+  }
+
+  .nav h2 {
+    font-size: 14px;
+    margin: 0 0 12px;
+    color: #b9c4ee;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #e8eefc;
+    border: 1px solid transparent;
+    font-weight: 500;
+  }
+
+  .nav a:hover {
+    background: #101a3f;
+    border-color: #2a366b;
+  }
+
+  .nav a.active {
+    background: linear-gradient(180deg, #1a2a66 0%, #162455 100%);
+    border-color: #2a366b;
+  }
+
+  .nav .icon {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .9;
+    flex-shrink: 0;
+  }
+
+  .nav .icon svg {
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+  }
+
+  @media (max-width: 1024px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+      position: static;
+      max-height: none;
+    }
+  }
+</style>
+
+<div class="light">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav">
+        <h2>Navigation</h2>
+        <a href="/dashboard"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>Dashboard</a>
+        <a href="/projects" class="active"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span>Projects</a>
+        <a href="/tasks" id="navTasks"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Tasks</a>
+        <a href="/kanban"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18"></rect><rect x="14" y="3" width="7" height="18"></rect></svg></span>Kanban Board</a>
+        <a href="/analytics"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>Analytics</a>
+        <a href="/teams" id="navTeams"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>Teams</a>
+      </div>
+    </aside>
+    <main>
+      <div class="surface pageHeader border">
+        <div>
+          <h1 class="pageTitle">All Projects</h1>
+          <div class="muted pageSub">Manage and track all your projects</div>
+        </div>
+        <div>
+          <button class="btn" id="createProjectBtn">New Project</button>
+        </div>
+      </div>
+
+      <div class="statsRow">
+        <div class="surface statCard">
+          <div>
+            <div class="statLabel">Active Projects</div>
+            <div class="statValue" id="statActive">0</div>
+          </div>
+          <div class="statIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+        </div>
+        <div class="surface statCard">
+          <div>
+            <div class="statLabel">Completed</div>
+            <div class="statValue" id="statCompleted">0</div>
+          </div>
+          <div class="statIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+        </div>
+        <div class="surface statCard">
+          <div>
+            <div class="statLabel">Total Tasks</div>
+            <div class="statValue" id="statTasks">0</div>
+          </div>
+          <div class="statIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+        </div>
+      </div>
+
+      <div id="emptyState" class="surface empty border" style="display:none;">No projects yet</div>
+      <div id="cards" class="cards" style="display:none;"></div>
+
+      <div id="createModal" class="modalOverlay">
+        <div class="modal">
+          <div class="modalHeader">
+            <h3 class="modalTitle">Create Project</h3>
+            <button class="btn secondary" id="closeModalBtn">Close</button>
+          </div>
+          <div class="modalBody">
+            <div class="row">
+              <label for="projName">Project Name</label>
+              <input id="projName" type="text" placeholder="e.g., Website Redesign" />
+            </div>
+            <div class="row">
+              <label for="projDesc">Description</label>
+              <textarea id="projDesc" placeholder="Short description"></textarea>
+            </div>
+            <div class="row">
+              <label for="projTeam">Team</label>
+              <select id="projTeam"></select>
+            </div>
+          </div>
+          <div class="modalActions">
+            <button class="btn secondary" id="cancelCreateBtn">Cancel</button>
+            <button class="btn" id="submitCreateBtn">Create</button>
+          </div>
+        </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const token = localStorage.getItem('access_token');
+    if (!token) { window.location = '/login'; return; }
+    const authHeaders = { 'Authorization': 'Bearer ' + token };
+
+    const cards = document.getElementById('cards');
+    const emptyState = document.getElementById('emptyState');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const createBtn = document.getElementById('createProjectBtn');
+    const statActive = document.getElementById('statActive');
+    const statCompleted = document.getElementById('statCompleted');
+    const statTasks = document.getElementById('statTasks');
+    const modal = document.getElementById('createModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelCreateBtn = document.getElementById('cancelCreateBtn');
+    const submitCreateBtn = document.getElementById('submitCreateBtn');
+    const projName = document.getElementById('projName');
+    const projDesc = document.getElementById('projDesc');
+    const projTeam = document.getElementById('projTeam');
+
+    createBtn.addEventListener('click', () => {
+      openModal();
+    });
+    closeModalBtn.addEventListener('click', closeModal);
+    cancelCreateBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    submitCreateBtn.addEventListener('click', submitCreate);
+
+
+    async function fetchJSON(url, opts = {}) {
+      const res = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), ...authHeaders } });
+      if (res.status === 401) { localStorage.removeItem('access_token'); window.location = '/login'; return null; }
+      if (!res.ok) throw new Error('Request failed');
+      return res.json();
+    }
+
+    function progressFromTasks(tasks) {
+      if (!tasks.length) return 0;
+      const done = tasks.filter(t => String(t.status || '').toLowerCase() === 'done').length;
+      return Math.round((done / tasks.length) * 100);
+    }
+
+    async function teamCount(teamId) {
+      try {
+        const members = await fetchJSON(`/api/v1/teams/${teamId}/members`);
+        return Array.isArray(members) ? members.length : 0;
+      } catch { return 0; }
+    }
+
+    async function tasksForProject(projectId) {
+      try {
+        const list = await fetchJSON(`/api/v1/tasks?project_id=${projectId}&limit=1000`);
+        return Array.isArray(list) ? list : [];
+      } catch { return []; }
+    }
+
+    function statusLabel(s) {
+      if (!s) return '';
+      const map = { planning: 'planning', in_progress: 'active', completed: 'completed', on_hold: 'on hold' };
+      return map[String(s)] || String(s);
+    }
+
+    function cardHTML(p, stats) {
+      const pct = stats.progress;
+      const total = stats.total;
+      const done = stats.done;
+      const members = stats.members;
+      return `
+    <a class="card surface" href="/project-detail?id=${p.id}" style="text-decoration: none; display: block;">
+      <span class="statusChip">${statusLabel(p.status)}</span>
+      <div class="cardTitle">${p.name}</div>
+      <div class="meta">${p.description || ''}</div>
+      <div class="progressWrap">
+        <div class="progressBar"><div class="progressFill" style="width:${pct}%;"></div></div>
+        <div class="progressLabelRow"><span>Progress</span><span class="accent">${pct}%</span></div>
+      </div>
+      <div class="footer"><span>${total} tasks</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.7;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> ${members}</span></div>
+    </a>`;
+    }
+
+    async function init(force) {
+      try {
+        const projects = await fetchJSON('/api/v1/projects');
+        if (!projects || !projects.length) {
+          emptyState.style.display = 'block';
+          cards.style.display = 'none';
+          cards.innerHTML = '';
+          statActive.textContent = '0';
+          statCompleted.textContent = '0';
+          statTasks.textContent = '0';
+          return;
+        }
+        emptyState.style.display = 'none';
+        cards.style.display = 'grid';
+
+        // Build cards with computed stats (sequential to avoid API flood; can be parallel if needed)
+        const items = [];
+        let activeCount = 0;
+        let completedCount = 0;
+        let totalTasks = 0;
+        for (const p of projects) {
+          const [t, m] = await Promise.all([
+            tasksForProject(p.id),
+            teamCount(p.team_id)
+          ]);
+          const doneCount = t.filter(x => String(x.status || '').toLowerCase() === 'done').length;
+          const pct = progressFromTasks(t);
+
+          // Determine and update project status based on tasks
+          let newStatus = p.status;
+          if (t.length > 0) {
+            if (pct >= 100) {
+              newStatus = 'completed';
+            } else if (doneCount > 0) {
+              newStatus = 'in_progress';
+            } else {
+              newStatus = 'planning';
+            }
+
+            // Update the project status if it has changed
+            if (newStatus !== p.status) {
+              try {
+                await fetch(`/api/v1/projects/${p.id}`, {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json', ...authHeaders },
+                  body: JSON.stringify({ status: newStatus })
+                });
+                // Update local copy for display
+                p.status = newStatus;
+              } catch (e) {
+                console.error('Failed to update project status:', e);
+              }
+            }
+          }
+
+          items.push(cardHTML(p, { progress: pct, total: t.length, done: doneCount, members: m }));
+
+          // Update counters based on the (potentially updated) status
+          if (newStatus === 'completed') {
+            completedCount++;
+          } else {
+            activeCount++;
+          }
+          totalTasks += t.length;
+        }
+        cards.innerHTML = items.join('');
+        statActive.textContent = String(activeCount);
+        statCompleted.textContent = String(completedCount);
+        statTasks.textContent = String(totalTasks);
+      } catch (e) {
+        emptyState.textContent = 'Failed to load projects';
+        emptyState.style.display = 'block';
+        cards.style.display = 'none';
+        statActive.textContent = '0';
+        statCompleted.textContent = '0';
+        statTasks.textContent = '0';
+      }
+    }
+
+    init();
+
+    function openModal() {
+      projName.value = '';
+      projDesc.value = '';
+      projTeam.innerHTML = '<option>Loading...</option>';
+      modal.style.display = 'flex';
+      loadTeams();
+    }
+
+    function closeModal() { modal.style.display = 'none'; }
+
+    async function loadTeams() {
+      try {
+        const teams = await fetchJSON('/api/v1/teams/my-teams');
+        if (!teams) return;
+        if (!Array.isArray(teams) || teams.length === 0) {
+          projTeam.innerHTML = '<option value="">No teams found</option>';
+          return;
+        }
+        projTeam.innerHTML = teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      } catch (e) {
+        projTeam.innerHTML = '<option value="">Failed to load teams</option>';
+      }
+    }
+
+    async function submitCreate() {
+      const name = projName.value.trim();
+      const description = projDesc.value.trim();
+      const team_id = parseInt(projTeam.value, 10);
+      if (!name || !team_id) {
+        alert('Please fill name and select a team');
+        return;
+      }
+      try {
+        const res = await fetch('/api/v1/projects/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeaders },
+          body: JSON.stringify({ name, description, team_id })
+        });
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(txt || 'Failed to create project');
+        }
+        closeModal();
+        await init(true);
+      } catch (e) {
+        alert(e.message || 'Failed to create project');
+      }
+    }
+  })();
+</script>
+{% endblock %}

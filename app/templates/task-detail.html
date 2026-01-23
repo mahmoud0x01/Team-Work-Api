@@ -1,0 +1,1755 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+    background: #0b1020;
+    color: #e8eefc;
+  }
+
+  .container {
+    max-width: 1100px;
+    background: transparent;
+    box-shadow: none;
+    padding: 24px;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #4f7cff;
+    color: white;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .btn.secondary {
+    background: #1b254f;
+    color: #cdd8ff;
+    border: 1px solid #2a366b;
+  }
+
+  .muted {
+    color: #95a2d9;
+  }
+
+  .accent {
+    color: #8fb2ff;
+  }
+
+  .page-header {
+    margin-bottom: 24px;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 4px;
+    color: #e8eefc;
+  }
+
+  .page-subtitle {
+    color: #95a2d9;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 2fr 1.4fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+
+  .card h2 {
+    font-size: 16px;
+    margin: 0 0 10px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #2a366b;
+  }
+
+  .status-badge {
+    background: #1a2a66;
+    color: #8fb2ff;
+  }
+
+  .priority-high {
+    background: rgba(255, 59, 48, 0.15);
+    color: #ff9a9a;
+  }
+
+  .priority-medium {
+    background: rgba(255, 149, 0, 0.15);
+    color: #ffc46b;
+  }
+
+  .priority-low {
+    background: rgba(52, 199, 89, 0.15);
+    color: #7ae582;
+  }
+
+  .priority-urgent {
+    background: rgba(255, 59, 48, 0.25);
+    color: #ffc3c3;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    font-size: 13px;
+    color: #95a2d9;
+  }
+
+  .meta-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #6f7aca;
+  }
+
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  /* Subtasks list with scroll */
+  #subtasksList {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #subtasksList>div {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #subtasksList::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  #subtasksList::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  #subtasksList::-webkit-scrollbar-thumb {
+    background: #2a366b;
+    border-radius: 3px;
+  }
+
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #151c3b;
+    border: 1px solid #283366;
+    font-size: 12px;
+  }
+
+  .list-empty {
+    font-size: 13px;
+    color: #6f7aca;
+  }
+
+  .comment {
+    padding: 10px 0;
+    border-bottom: 1px solid #1b264c;
+    font-size: 13px;
+  }
+
+  .comment:last-child {
+    border-bottom: none;
+  }
+
+  .comment-meta {
+    font-size: 11px;
+    color: #6f7aca;
+    margin-bottom: 4px;
+  }
+
+  .comment-actions {
+    margin-top: 6px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .attachment {
+    padding: 8px 0;
+    border-bottom: 1px solid #1b264c;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .attachment:last-child {
+    border-bottom: none;
+  }
+
+  .attachment a {
+    color: #8fb2ff;
+    text-decoration: none;
+  }
+
+  .attachment a:hover {
+    text-decoration: underline;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #b9c4ee;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #2a366b;
+    background: #0f1430;
+    color: #e8eefc;
+    font-size: 14px;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn.small {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+</style>
+
+<div class="page-header">
+  <button class="btn secondary" onclick="window.history.back()">← Back</button>
+  <h1 class="page-title" id="taskTitle" style="margin-top:12px;">Task</h1>
+  <p class="page-subtitle" id="taskProject"></p>
+</div>
+
+<div id="errorBox" class="card" style="display:none; border-color:#5c2230; background:#1a0f18; color:#ffb2c0;">
+  <h2>Error</h2>
+  <p id="errorMessage"></p>
+</div>
+
+<div id="content" style="display:none;">
+  <div class="layout">
+    <section>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+          <div>
+            <h2>Overview</h2>
+            <p class="muted" id="taskDescription">No description</p>
+          </div>
+          <div style="text-align:right;">
+            <div class="badge status-badge" id="taskStatus">Status</div>
+            <div style="margin-top:6px;" id="taskPriorityWrapper"></div>
+          </div>
+        </div>
+
+        <div class="meta-grid" style="margin-top:14px;">
+          <div>
+            <div class="meta-label">Due date</div>
+            <div id="taskDueDate">—</div>
+          </div>
+          <div>
+            <div class="meta-label">Created</div>
+            <div id="taskCreatedAt">—</div>
+          </div>
+          <div>
+            <div class="meta-label">Last updated</div>
+            <div id="taskUpdatedAt">—</div>
+          </div>
+        </div>
+
+        <div id="editForm" style="display:none; margin-top:16px;">
+          <div class="form-group">
+            <label for="editTitle">Title</label>
+            <input id="editTitle" type="text" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="editDescription">Description</label>
+            <textarea id="editDescription" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="meta-grid">
+            <div class="form-group">
+              <label for="editStatus">Status</label>
+              <select id="editStatus" class="form-control">
+                <option value="new">New</option>
+                <option value="todo">To do</option>
+                <option value="in_progress">In progress</option>
+                <option value="review">In review</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editPriority">Priority</label>
+              <select id="editPriority" class="form-control">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editDueDate">Due date</label>
+              <input id="editDueDate" type="datetime-local" class="form-control">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn secondary" id="editCancelBtn">Cancel</button>
+            <button type="button" class="btn" id="editSaveBtn">Save</button>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn" id="editToggleBtn">Edit</button>
+        </div>
+      </div>
+
+      <!-- Subtasks Card -->
+      <div class="card" style="overflow: hidden;">
+        <h2>Subtasks</h2>
+
+        <!-- Add Subtask Form -->
+        <div id="addSubtaskSection"
+          style="margin-bottom: 16px; padding: 12px; background: #0f1430; border-radius: 8px; border: 1px solid #2a366b;">
+          <div style="margin-bottom: 8px;">
+            <label style="font-size: 13px; color: #b9c4ee; display: block; margin-bottom: 6px;">Add existing task as
+              subtask</label>
+            <select id="subtaskSelect" class="form-control"
+              style="font-size: 12px; padding: 6px; width: 100%; box-sizing: border-box;">
+              <option value="">-- Select a task --</option>
+            </select>
+          </div>
+          <button class="btn small" id="addSubtaskBtn" disabled>Add Subtask</button>
+        </div>
+
+        <!-- Subtasks List -->
+        <div id="subtasksList" style="width: 100%; overflow: hidden;"></div>
+        <div id="subtasksEmpty" class="list-empty">No subtasks.</div>
+      </div>
+
+      <!-- Relations Card -->
+      <div class="card">
+        <h2>Relations</h2>
+
+        <!-- Add Relation Form -->
+        <div id="addRelationSection"
+          style="margin-bottom: 16px; padding: 12px; background: #0f1430; border-radius: 8px; border: 1px solid #2a366b;">
+          <div style="margin-bottom: 8px;">
+            <label style="font-size: 13px; color: #b9c4ee; display: block; margin-bottom: 6px;">Add task
+              relation</label>
+            <select id="relationTaskSelect" class="form-control"
+              style="font-size: 12px; padding: 6px; margin-bottom: 8px;">
+              <option value="">-- Select a task --</option>
+            </select>
+            <select id="relationType" class="form-control" style="font-size: 12px; padding: 6px;">
+              <option value="blocking">This task blocks selected task</option>
+              <option value="blocked">Selected task blocks this task</option>
+              <option value="related">Related to</option>
+            </select>
+          </div>
+          <button class="btn small" id="addRelationBtn" disabled>Add Relation</button>
+        </div>
+
+        <div>
+          <div class="meta-label">Parent tasks</div>
+          <div id="parentTasks" class="pill-list"></div>
+          <div id="parentTasksEmpty" class="list-empty">No parent tasks.</div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="meta-label">Blocking</div>
+          <div id="blockingTasks" class="pill-list"></div>
+          <div id="blockingTasksEmpty" class="list-empty">This task is not blocking other tasks.</div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="meta-label">Blocked by</div>
+          <div id="blockedByTasks" class="pill-list"></div>
+          <div id="blockedByTasksEmpty" class="list-empty">This task is not blocked by other tasks.</div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="meta-label">Related</div>
+          <div id="relatedTasks" class="pill-list"></div>
+          <div id="relatedTasksEmpty" class="list-empty">No related tasks.</div>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>Comments</h2>
+        <div id="commentsList"></div>
+        <div id="commentsEmpty" class="list-empty">No comments yet.</div>
+        <div id="commentForm" style="margin-top:12px;">
+          <div class="form-group">
+            <label for="newComment">Add comment</label>
+            <textarea id="newComment" class="form-control" rows="3" placeholder="Write a comment..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="addCommentBtn">Add comment</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Attachments</h2>
+
+        <!-- Upload Section -->
+        <div id="uploadSection"
+          style="margin-bottom: 16px; padding: 12px; background: #0f1430; border-radius: 8px; border: 1px solid #2a366b;">
+          <div style="margin-bottom: 8px;">
+            <label style="font-size: 13px; color: #b9c4ee; display: block; margin-bottom: 6px;">Upload File</label>
+            <input type="file" id="fileInput" style="display: none;"
+              accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.rar,.xlsx,.xls,.ppt,.pptx,.csv,.py,.js,.html,.css,.json,.xml,.yaml,.yml,.md">
+            <button class="btn small" id="chooseFileBtn">Choose File</button>
+            <span id="fileName" style="margin-left: 8px; font-size: 12px; color: #95a2d9;">No file selected</span>
+          </div>
+          <div style="margin-bottom: 8px;">
+            <input type="text" id="fileDescription" class="form-control" placeholder="Optional description..."
+              style="font-size: 12px; padding: 6px;">
+          </div>
+          <button class="btn small" id="uploadBtn" disabled>Upload</button>
+        </div>
+
+        <!-- Link Section -->
+        <div id="linkSection"
+          style="margin-bottom: 16px; padding: 12px; background: #0f1430; border-radius: 8px; border: 1px solid #2a366b;">
+          <div style="margin-bottom: 8px;">
+            <label style="font-size: 13px; color: #b9c4ee; display: block; margin-bottom: 6px;">Add Link</label>
+            <input type="url" id="linkUrl" class="form-control" placeholder="https://example.com"
+              style="font-size: 12px; padding: 6px;">
+          </div>
+          <div style="margin-bottom: 8px;">
+            <input type="text" id="linkDescription" class="form-control" placeholder="Optional description..."
+              style="font-size: 12px; padding: 6px;">
+          </div>
+          <button class="btn small" id="addLinkBtn" disabled>Add Link</button>
+        </div>
+
+        <div id="attachmentsList"></div>
+        <div id="attachmentsEmpty" class="list-empty">No attachments.</div>
+      </div>
+
+      <!-- Time Logs Card -->
+      <div class="card">
+        <h2>Time Logs</h2>
+
+        <!-- Total Time Display -->
+        <div id="totalTimeDisplay"
+          style="margin-bottom: 12px; padding: 10px; background: linear-gradient(135deg, #1a2a66 0%, #162455 100%); border-radius: 8px; text-align: center;">
+          <div style="font-size: 11px; color: #95a2d9; text-transform: uppercase; letter-spacing: 0.05em;">Total Time
+            Logged</div>
+          <div id="totalHours" style="font-size: 24px; font-weight: 700; color: #8fb2ff;">0h</div>
+        </div>
+
+        <!-- Log Time Form -->
+        <div id="logTimeSection"
+          style="margin-bottom: 16px; padding: 12px; background: #0f1430; border-radius: 8px; border: 1px solid #2a366b;">
+          <div style="margin-bottom: 8px;">
+            <label style="font-size: 13px; color: #b9c4ee; display: block; margin-bottom: 6px;">Log Time</label>
+            <input type="number" id="timeLogHours" class="form-control" placeholder="Hours (e.g. 1.5)" step="0.25"
+              min="0.25" style="font-size: 12px; padding: 6px;">
+          </div>
+          <div style="margin-bottom: 8px;">
+            <input type="text" id="timeLogDescription" class="form-control" placeholder="What did you work on?"
+              style="font-size: 12px; padding: 6px;">
+          </div>
+          <button class="btn small" id="addTimeLogBtn" disabled>Log Time</button>
+        </div>
+
+        <!-- Time Logs List -->
+        <div id="timeLogsList"></div>
+        <div id="timeLogsEmpty" class="list-empty">No time logged yet.</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const token = localStorage.getItem('access_token');
+    if (!token) { window.location = '/login'; return; }
+
+    const params = new URLSearchParams(window.location.search);
+    const taskId = params.get('id');
+    if (!taskId) {
+      showError('Missing task id in URL');
+      return;
+    }
+
+    const headers = { 'Authorization': 'Bearer ' + token };
+
+    const el = (id) => document.getElementById(id);
+
+    let currentTask = null;
+    let currentUser = null;
+
+    function showError(message) {
+      el('errorMessage').textContent = message;
+      el('errorBox').style.display = 'block';
+      el('content').style.display = 'none';
+    }
+
+    function showContent() {
+      el('errorBox').style.display = 'none';
+      el('content').style.display = 'block';
+    }
+
+    function fmtDate(value) {
+      if (!value) return '—';
+      try {
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return String(value);
+        return d.toLocaleString();
+      } catch {
+        return String(value);
+      }
+    }
+
+    async function loadCurrentUser() {
+      try {
+        const res = await fetch('/api/v1/users/me', { headers });
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data) {
+          throw new Error('Failed to load current user');
+        }
+        currentUser = data;
+      } catch (err) {
+        console.error(err);
+        // Non-fatal: page will still work but won't show "You" labels
+      }
+    }
+
+    async function addComment() {
+      const input = el('newComment');
+      if (!input) return;
+      const content = input.value.trim();
+      if (!content) {
+        alert('Please enter a comment');
+        return;
+      }
+
+      const btn = el('addCommentBtn');
+      let originalText = '';
+      if (btn) {
+        originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Adding...';
+      }
+
+      try {
+        const res = await fetch('/api/v1/tasks/' + taskId + '/comments', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ content })
+        });
+
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || 'Failed to add comment');
+        }
+
+        input.value = '';
+        await loadTask();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Failed to add comment');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalText || 'Add comment';
+        }
+      }
+    }
+
+    async function updateComment(commentId, content) {
+      const res = await fetch('/api/v1/tasks/comments/' + commentId, {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ content })
+      });
+
+      if (res.status === 401) {
+        localStorage.removeItem('access_token');
+        window.location = '/login';
+        return;
+      }
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.detail || 'Failed to update comment');
+      }
+
+      await loadTask();
+    }
+
+    function renderTask(task) {
+      currentTask = task;
+      el('taskTitle').textContent = task.title || 'Task';
+      el('taskDescription').textContent = task.description || 'No description.';
+      el('taskStatus').textContent = task.status || 'unknown';
+
+      const priorityWrap = el('taskPriorityWrapper');
+      priorityWrap.innerHTML = '';
+      if (task.priority) {
+        const div = document.createElement('div');
+        const cls = 'badge priority-' + String(task.priority).toLowerCase();
+        div.className = cls;
+        const label = String(task.priority).charAt(0).toUpperCase() + String(task.priority).slice(1);
+        div.textContent = label;
+        priorityWrap.appendChild(div);
+      }
+
+      el('taskDueDate').textContent = fmtDate(task.due_date);
+      el('taskCreatedAt').textContent = fmtDate(task.created_at);
+      el('taskUpdatedAt').textContent = fmtDate(task.updated_at);
+
+      renderTaskList('parentTasks', 'parentTasksEmpty', task.parent_tasks || []);
+      renderTaskList('blockingTasks', 'blockingTasksEmpty', task.blocking_tasks || []);
+      renderTaskList('blockedByTasks', 'blockedByTasksEmpty', task.blocked_by_tasks || []);
+      renderTaskList('relatedTasks', 'relatedTasksEmpty', task.related_tasks || []);
+
+      renderComments(task.comments || []);
+      renderAttachments(task.attachments || []);
+
+      // Render subtasks with enhanced display
+      renderSubtasks(task.child_tasks || []);
+
+      // Load and render time logs
+      loadTimeLogs();
+
+      // Load project tasks for subtask dropdown
+      loadProjectTasks(task.project_id);
+
+      // Load project tasks for relation dropdown
+      loadRelationTasks(task.project_id);
+
+      populateEditForm(task);
+      toggleEdit(false);
+    }
+
+    function renderTaskList(listId, emptyId, items) {
+      const listEl = el(listId);
+      const emptyEl = el(emptyId);
+
+      listEl.innerHTML = '';
+
+      if (!items.length) {
+        emptyEl.style.display = 'block';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+
+      items.forEach(t => {
+        const pill = document.createElement('a');
+        pill.className = 'pill';
+        pill.textContent = t.title || ('Task #' + t.id);
+        pill.href = '/task-detail?id=' + t.id;
+        listEl.appendChild(pill);
+      });
+    }
+
+    // ==================== SUBTASKS FUNCTIONS ====================
+
+    function getStatusColor(status) {
+      const colors = {
+        'new': '#6f7aca',
+        'todo': '#8fb2ff',
+        'in_progress': '#ffc46b',
+        'review': '#c4a7ff',
+        'done': '#7ae582'
+      };
+      return colors[status] || '#6f7aca';
+    }
+
+    function renderSubtasks(subtasks) {
+      const list = el('subtasksList');
+      const empty = el('subtasksEmpty');
+      list.innerHTML = '';
+
+      if (!subtasks || !subtasks.length) {
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      subtasks.forEach(t => {
+        const row = document.createElement('div');
+        // Slight horizontal margin so the remove button doesn't touch the card edge
+        row.style.cssText = 'display:flex; align-items:center; padding:10px 12px; margin:0 4px 8px 4px; border-radius:8px; background:#0f1430; border:1px solid #1b264c; font-size:13px; width:calc(100% - 8px); box-sizing:border-box; cursor:pointer;';
+        row.onclick = () => {
+          window.location.href = '/task-detail?id=' + t.id;
+        };
+
+        // Status indicator dot
+        const statusDot = document.createElement('span');
+        statusDot.style.cssText = `width:8px; height:8px; border-radius:50%; background:${getStatusColor(t.status)}; flex-shrink:0; margin-right:10px;`;
+
+        // Content (title + meta)
+        const content = document.createElement('div');
+        content.style.cssText = 'flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;';
+
+        const titleEl = document.createElement('div');
+        titleEl.textContent = t.title || ('Task #' + t.id);
+        titleEl.style.cssText = 'font-weight:600; color:#e8eefc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'display:flex; align-items:center; gap:8px; font-size:11px; color:#95a2d9;';
+
+        const statusBadge = document.createElement('span');
+        statusBadge.textContent = t.status || 'unknown';
+        statusBadge.style.cssText = 'font-size:10px; padding:2px 6px; border-radius:999px; background:#1a2a66; color:#95a2d9; text-transform:capitalize;';
+
+        if (t.due_date) {
+          const due = document.createElement('span');
+          const dueDate = new Date(t.due_date);
+          if (!isNaN(dueDate.getTime())) {
+            due.textContent = 'Due ' + dueDate.toLocaleDateString();
+            meta.appendChild(due);
+          }
+        }
+
+        meta.prepend(statusBadge);
+        content.appendChild(titleEl);
+        content.appendChild(meta);
+
+        // Remove button
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'btn secondary small';
+        removeBtn.textContent = '×';
+        // Compact, circular remove button aligned to the far right
+        removeBtn.style.cssText = 'width:24px; height:24px; padding:0; font-size:14px; line-height:1; border-radius:999px; display:flex; align-items:center; justify-content:center; margin-left:8px; flex-shrink:0;';
+        removeBtn.title = 'Remove subtask';
+        removeBtn.onclick = (e) => {
+          e.stopPropagation();
+          removeSubtask(t.id);
+        };
+
+        row.appendChild(statusDot);
+        row.appendChild(content);
+        row.appendChild(removeBtn);
+        list.appendChild(row);
+      });
+    }
+
+    async function loadProjectTasks(projectId) {
+      const select = el('subtaskSelect');
+      const btn = el('addSubtaskBtn');
+      if (!select) return;
+
+      try {
+        const res = await fetch('/api/v1/tasks?project_id=' + projectId, { headers });
+        if (!res.ok) return;
+
+        const tasks = await res.json();
+
+        // Filter out current task and already linked subtasks
+        const childTaskIds = (currentTask.child_tasks || []).map(t => t.id);
+        const availableTasks = tasks.filter(t =>
+          t.id !== parseInt(taskId) && !childTaskIds.includes(t.id)
+        );
+
+        select.innerHTML = '<option value="">-- Select a task --</option>';
+        availableTasks.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.title + ' (' + t.status + ')';
+          select.appendChild(opt);
+        });
+
+        select.onchange = () => {
+          btn.disabled = !select.value;
+        };
+      } catch (err) {
+        console.error('Failed to load project tasks:', err);
+      }
+    }
+
+    async function addSubtask() {
+      const select = el('subtaskSelect');
+      const btn = el('addSubtaskBtn');
+      if (!select || !select.value) return;
+
+      const targetTaskId = parseInt(select.value);
+
+      btn.disabled = true;
+      btn.textContent = 'Adding...';
+
+      try {
+        const res = await fetch('/api/v1/tasks/' + taskId + '/relations', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            target_task_id: targetTaskId,
+            relation_type: 'parent_child'
+          })
+        });
+
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || 'Failed to add subtask');
+        }
+
+        select.value = '';
+        await loadTask();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Failed to add subtask');
+      } finally {
+        btn.disabled = true;
+        btn.textContent = 'Add Subtask';
+      }
+    }
+
+    async function removeSubtask(targetTaskId) {
+      if (!confirm('Remove this subtask relation?')) return;
+
+      try {
+        const res = await fetch('/api/v1/tasks/' + taskId + '/relations/' + targetTaskId + '?relation_type=parent_child', {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || 'Failed to remove subtask');
+        }
+
+        await loadTask();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Failed to remove subtask');
+      }
+    }
+
+    // ==================== RELATION FUNCTIONS ====================
+
+    async function loadRelationTasks(projectId) {
+      const select = el('relationTaskSelect');
+      const btn = el('addRelationBtn');
+      if (!select) return;
+
+      try {
+        const res = await fetch('/api/v1/tasks?project_id=' + projectId, { headers });
+        if (!res.ok) return;
+
+        const tasks = await res.json();
+
+        // Filter out current task
+        const availableTasks = tasks.filter(t => t.id !== parseInt(taskId));
+
+        select.innerHTML = '<option value="">-- Select a task --</option>';
+        availableTasks.forEach(t => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.title + ' (' + t.status + ')';
+          select.appendChild(opt);
+        });
+
+        select.onchange = () => {
+          btn.disabled = !select.value;
+        };
+      } catch (err) {
+        console.error('Failed to load relation tasks:', err);
+      }
+    }
+
+    async function addRelation() {
+      const select = el('relationTaskSelect');
+      const typeSelect = el('relationType');
+      const btn = el('addRelationBtn');
+      if (!select || !select.value) return;
+
+      const targetTaskId = parseInt(select.value);
+      const relationType = typeSelect.value;
+
+      btn.disabled = true;
+      btn.textContent = 'Adding...';
+
+      try {
+        // Map UI relation to backend call:
+        // - "blocking": current task blocks selected task (source = current, target = selected)
+        // - "blocked":  selected task blocks current task (source = selected, target = current)
+        // - "related":  symmetric relation (source = current, target = selected)
+        let apiUrl = '/api/v1/tasks/' + taskId + '/relations';
+        let apiTargetTaskId = targetTaskId;
+        let apiRelationType = 'related';
+
+        if (relationType === 'blocking') {
+          apiRelationType = 'blocking';
+          apiUrl = '/api/v1/tasks/' + taskId + '/relations';
+          apiTargetTaskId = targetTaskId;
+        } else if (relationType === 'blocked') {
+          apiRelationType = 'blocking';
+          apiUrl = '/api/v1/tasks/' + targetTaskId + '/relations';
+          apiTargetTaskId = parseInt(taskId);
+        } else {
+          apiRelationType = 'related';
+        }
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            target_task_id: apiTargetTaskId,
+            relation_type: apiRelationType
+          })
+        });
+
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || 'Failed to add relation');
+        }
+
+        select.value = '';
+        await loadTask();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Failed to add relation');
+      } finally {
+        btn.disabled = true;
+        btn.textContent = 'Add Relation';
+      }
+    }
+
+    // ==================== TIME LOGS FUNCTIONS ====================
+
+    let currentTimeLogs = [];
+
+    async function loadTimeLogs() {
+      try {
+        const res = await fetch('/api/v1/tasks/' + taskId + '/time-logs', { headers });
+        if (!res.ok) return;
+
+        const logs = await res.json();
+        currentTimeLogs = logs;
+        renderTimeLogs(logs);
+      } catch (err) {
+        console.error('Failed to load time logs:', err);
+      }
+    }
+
+    function renderTimeLogs(logs) {
+      const list = el('timeLogsList');
+      const empty = el('timeLogsEmpty');
+      const totalEl = el('totalHours');
+      list.innerHTML = '';
+
+      // Calculate total hours
+      const totalHours = logs.reduce((sum, log) => sum + (log.hours || 0), 0);
+      if (totalEl) {
+        totalEl.textContent = totalHours.toFixed(1) + 'h';
+      }
+
+      if (!logs || !logs.length) {
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      logs.forEach(log => {
+        const row = document.createElement('div');
+        row.style.cssText = 'padding:10px 0; border-bottom:1px solid #1b264c; font-size:13px;';
+
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex; justify-content:space-between; align-items:flex-start;';
+
+        const info = document.createElement('div');
+
+        const hoursSpan = document.createElement('span');
+        hoursSpan.textContent = log.hours + 'h';
+        hoursSpan.style.cssText = 'font-weight:600; color:#8fb2ff;';
+
+        const isCurrentUser = currentUser && log.user_id === currentUser.id;
+        const userSpan = document.createElement('span');
+        userSpan.textContent = ' • ' + (isCurrentUser ? 'You' : 'User #' + log.user_id);
+        userSpan.style.color = '#95a2d9';
+
+        info.appendChild(hoursSpan);
+        info.appendChild(userSpan);
+
+        const actions = document.createElement('div');
+
+        // Only show delete for own logs
+        if (isCurrentUser) {
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'btn secondary small';
+          deleteBtn.textContent = '×';
+          deleteBtn.style.cssText = 'padding:2px 8px; font-size:14px; line-height:1;';
+          deleteBtn.title = 'Delete time log';
+          deleteBtn.onclick = () => deleteTimeLog(log.id);
+          actions.appendChild(deleteBtn);
+        }
+
+        top.appendChild(info);
+        top.appendChild(actions);
+
+        row.appendChild(top);
+
+        // Description if exists
+        if (log.description) {
+          const desc = document.createElement('div');
+          desc.textContent = log.description;
+          desc.style.cssText = 'margin-top:4px; color:#b9c4ee; font-size:12px;';
+          row.appendChild(desc);
+        }
+
+        // Date
+        const dateDiv = document.createElement('div');
+        dateDiv.textContent = fmtDate(log.logged_at || log.created_at);
+        dateDiv.style.cssText = 'margin-top:4px; font-size:11px; color:#6f7aca;';
+        row.appendChild(dateDiv);
+
+        list.appendChild(row);
+      });
+    }
+
+    async function addTimeLog() {
+      const hoursInput = el('timeLogHours');
+      const descInput = el('timeLogDescription');
+      const btn = el('addTimeLogBtn');
+
+      if (!hoursInput || !hoursInput.value) return;
+
+      const hours = parseFloat(hoursInput.value);
+      if (isNaN(hours) || hours <= 0) {
+        alert('Please enter a valid number of hours');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Logging...';
+
+      try {
+        const res = await fetch('/api/v1/tasks/' + taskId + '/time-logs', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            hours: hours,
+            description: descInput ? descInput.value.trim() : null
+          })
+        });
+
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || 'Failed to log time');
+        }
+
+        hoursInput.value = '';
+        if (descInput) descInput.value = '';
+        btn.disabled = true;
+
+        await loadTimeLogs();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Failed to log time');
+      } finally {
+        btn.disabled = true;
+        btn.textContent = 'Log Time';
+      }
+    }
+
+    async function deleteTimeLog(timeLogId) {
+      if (!confirm('Delete this time log?')) return;
+
+      try {
+        const res = await fetch('/api/v1/tasks/time-logs/' + timeLogId, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || 'Failed to delete time log');
+        }
+
+        await loadTimeLogs();
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Failed to delete time log');
+      }
+    }
+
+
+    function renderComments(comments) {
+      const list = el('commentsList');
+      const empty = el('commentsEmpty');
+      list.innerHTML = '';
+
+      if (!comments.length) {
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      comments.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'comment';
+        div.dataset.commentId = c.id;
+
+        const meta = document.createElement('div');
+        meta.className = 'comment-meta';
+        const isCurrentUser = currentUser && c.user_id === currentUser.id;
+        const displayName = isCurrentUser ? 'You' : (c.username || ('User #' + c.user_id));
+        meta.textContent = displayName + ' • ' + fmtDate(c.created_at);
+
+        const body = document.createElement('div');
+        body.className = 'comment-body';
+        body.textContent = c.content;
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'form-control';
+        textarea.style.display = 'none';
+        textarea.rows = 3;
+        textarea.value = c.content;
+
+        const actions = document.createElement('div');
+        actions.className = 'comment-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn secondary small';
+        editBtn.textContent = 'Edit';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn small';
+        saveBtn.textContent = 'Save';
+        saveBtn.style.display = 'none';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn secondary small';
+        cancelBtn.textContent = 'Cancel';
+        cancelBtn.style.display = 'none';
+
+        editBtn.addEventListener('click', () => {
+          textarea.style.display = 'block';
+          body.style.display = 'none';
+          editBtn.style.display = 'none';
+          saveBtn.style.display = 'inline-block';
+          cancelBtn.style.display = 'inline-block';
+          textarea.focus();
+        });
+
+        cancelBtn.addEventListener('click', () => {
+          textarea.value = c.content;
+          textarea.style.display = 'none';
+          body.style.display = 'block';
+          editBtn.style.display = 'inline-block';
+          saveBtn.style.display = 'none';
+          cancelBtn.style.display = 'none';
+        });
+
+        saveBtn.addEventListener('click', async () => {
+          const newContent = textarea.value.trim();
+          if (!newContent) {
+            alert('Comment cannot be empty');
+            return;
+          }
+          await updateComment(c.id, newContent);
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(saveBtn);
+        actions.appendChild(cancelBtn);
+
+        div.appendChild(meta);
+        div.appendChild(body);
+        div.appendChild(textarea);
+        div.appendChild(actions);
+        list.appendChild(div);
+      });
+    }
+
+    function renderAttachments(files) {
+      const list = el('attachmentsList');
+      const empty = el('attachmentsEmpty');
+      list.innerHTML = '';
+
+      if (!files.length) {
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      files.forEach(f => {
+        const row = document.createElement('div');
+        row.className = 'attachment';
+
+        const left = document.createElement('div');
+        left.style.flex = '1';
+        left.style.minWidth = '0';
+        left.style.overflow = 'hidden';
+
+        const name = document.createElement('div');
+        name.textContent = f.original_name || f.filename || 'Attachment';
+        name.style.fontWeight = '500';
+        name.style.marginBottom = '4px';
+        name.style.wordBreak = 'break-word';
+        name.style.overflowWrap = 'break-word';
+
+        const meta = document.createElement('div');
+        meta.style.fontSize = '11px';
+        meta.style.color = '#6f7aca';
+        meta.style.marginBottom = '4px';
+
+        if (f.file_size) {
+          const size = (f.file_size / 1024).toFixed(1) + ' KB';
+          meta.textContent = `${f.file_type === 'link' ? 'Link' : 'File'} • ${size}`;
+        } else {
+          meta.textContent = f.file_type === 'link' ? 'Link' : 'File';
+        }
+
+        // Add description if it exists
+        if (f.description) {
+          const desc = document.createElement('div');
+          desc.textContent = f.description;
+          desc.style.fontSize = '11px';
+          desc.style.color = '#95a2d9';
+          desc.style.marginTop = '2px';
+          desc.style.wordBreak = 'break-word';
+          left.appendChild(desc);
+        }
+
+        // For link attachments, show the URL in a separate line
+        if (f.file_type === 'link' && f.file_url) {
+          const urlText = document.createElement('div');
+          urlText.textContent = f.file_url;
+          urlText.style.fontSize = '11px';
+          urlText.style.color = '#8fb2ff';
+          urlText.style.marginTop = '4px';
+          urlText.style.wordBreak = 'break-all';
+          urlText.style.overflowWrap = 'break-word';
+          left.appendChild(urlText);
+        }
+
+        left.appendChild(name);
+        left.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.gap = '6px';
+        actions.style.alignItems = 'flex-start';
+        actions.style.flexShrink = '0';
+        actions.style.flexWrap = 'wrap';
+        actions.style.justifyContent = 'flex-end';
+
+        if (f.file_url) {
+          const link = document.createElement('a');
+          link.href = f.file_url;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.className = 'btn small';
+          link.textContent = 'Open';
+          link.style.whiteSpace = 'nowrap';
+          actions.appendChild(link);
+        } else if (f.file_path) {
+          const downloadBtn = document.createElement('button');
+          downloadBtn.className = 'btn small';
+          downloadBtn.textContent = 'Download';
+          downloadBtn.style.whiteSpace = 'nowrap';
+          downloadBtn.onclick = async () => {
+            await downloadAttachment(f.id, f.original_name || f.filename || 'download');
+          };
+          actions.appendChild(downloadBtn);
+        }
+
+        // Add delete button for attachments uploaded by current user
+        if (currentUser && f.user_id === currentUser.id) {
+          const deleteBtn = document.createElement('button');
+          deleteBtn.className = 'btn small secondary';
+          deleteBtn.textContent = 'Delete';
+          deleteBtn.style.whiteSpace = 'nowrap';
+          deleteBtn.onclick = () => deleteAttachment(f.id);
+          actions.appendChild(deleteBtn);
+        }
+
+        row.appendChild(left);
+        row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }
+
+    async function downloadAttachment(attachmentId, filename) {
+      try {
+        const response = await fetch(`/api/v1/tasks/attachments/${attachmentId}/download`, {
+          method: 'GET',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            localStorage.removeItem('access_token');
+            window.location = '/login';
+            return;
+          }
+          const error = await response.json();
+          throw new Error(error.detail || 'Failed to download');
+        }
+
+        // Get the blob from the response
+        const blob = await response.blob();
+
+        // Create a download link and trigger it
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+
+        // Clean up
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      } catch (error) {
+        alert('Download failed: ' + error.message);
+      }
+    }
+
+    // File upload functionality
+    const fileInput = el('fileInput');
+    const fileName = el('fileName');
+    const uploadBtn = el('uploadBtn');
+    const fileDescription = el('fileDescription');
+    const chooseFileBtn = el('chooseFileBtn');
+
+    // Set up event listeners for file upload
+    chooseFileBtn.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        fileName.textContent = file.name;
+        uploadBtn.disabled = false;
+      } else {
+        fileName.textContent = 'No file selected';
+        uploadBtn.disabled = true;
+      }
+    });
+
+    uploadBtn.addEventListener('click', handleFileUpload);
+
+    async function handleFileUpload() {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      if (fileDescription.value.trim()) {
+        formData.append('description', fileDescription.value.trim());
+      }
+
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = 'Uploading...';
+
+      try {
+        const response = await fetch(`/api/v1/tasks/${taskId}/attachments/file`, {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token },
+          body: formData
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.detail || 'Upload failed');
+        }
+
+        // Reset form
+        fileInput.value = '';
+        fileName.textContent = 'No file selected';
+        fileDescription.value = '';
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = 'Upload';
+
+        // Reload attachments
+        await loadTask();
+      } catch (error) {
+        alert('Upload failed: ' + error.message);
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = 'Upload';
+      }
+    }
+
+    // Link functionality
+    const linkUrl = el('linkUrl');
+    const linkDescription = el('linkDescription');
+    const addLinkBtn = el('addLinkBtn');
+
+    linkUrl.addEventListener('input', (e) => {
+      addLinkBtn.disabled = !e.target.value.trim();
+    });
+
+    addLinkBtn.addEventListener('click', handleAddLink);
+
+    async function handleAddLink() {
+      const url = linkUrl.value.trim();
+      if (!url) return;
+
+      addLinkBtn.disabled = true;
+      addLinkBtn.textContent = 'Adding...';
+
+      try {
+        const response = await fetch(`/api/v1/tasks/${taskId}/attachments/link`, {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            file_url: url,
+            description: linkDescription.value.trim() || undefined
+          })
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.detail || 'Failed to add link');
+        }
+
+        // Reset form
+        linkUrl.value = '';
+        linkDescription.value = '';
+        addLinkBtn.disabled = true;
+        addLinkBtn.textContent = 'Add Link';
+
+        // Reload attachments
+        await loadTask();
+      } catch (error) {
+        alert('Failed to add link: ' + error.message);
+        addLinkBtn.disabled = false;
+        addLinkBtn.textContent = 'Add Link';
+      }
+    }
+
+    async function deleteAttachment(attachmentId) {
+      if (!confirm('Are you sure you want to delete this attachment?')) return;
+
+      try {
+        const response = await fetch(`/api/v1/tasks/attachments/${attachmentId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.detail || 'Failed to delete attachment');
+        }
+
+        // Reload attachments
+        await loadTask();
+      } catch (error) {
+        alert('Failed to delete attachment: ' + error.message);
+      }
+    }
+
+    function toInputDateTime(value) {
+      if (!value) return '';
+      try {
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return '';
+        const pad = (n) => String(n).padStart(2, '0');
+        return (
+          d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+          'T' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+        );
+      } catch {
+        return '';
+      }
+    }
+
+    function populateEditForm(task) {
+      const titleInput = el('editTitle');
+      if (!titleInput) return;
+      titleInput.value = task.title || '';
+
+      const descInput = el('editDescription');
+      if (descInput) {
+        descInput.value = task.description || '';
+      }
+
+      const statusSelect = el('editStatus');
+      if (statusSelect && task.status) {
+        statusSelect.value = task.status;
+      }
+
+      const prioritySelect = el('editPriority');
+      if (prioritySelect && task.priority) {
+        prioritySelect.value = String(task.priority).toLowerCase();
+      }
+
+      const dueInput = el('editDueDate');
+      if (dueInput) {
+        dueInput.value = toInputDateTime(task.due_date);
+      }
+    }
+
+    function toggleEdit(enable) {
+      const form = el('editForm');
+      const toggleBtn = el('editToggleBtn');
+      if (!form || !toggleBtn) return;
+      form.style.display = enable ? 'block' : 'none';
+      toggleBtn.style.display = enable ? 'none' : 'inline-block';
+    }
+
+    async function saveEdits() {
+      if (!currentTask) return;
+
+      const titleInput = el('editTitle');
+      const descInput = el('editDescription');
+      const statusSelect = el('editStatus');
+      const prioritySelect = el('editPriority');
+      const dueInput = el('editDueDate');
+
+      const payload = {
+        title: titleInput ? titleInput.value.trim() : currentTask.title,
+        description: descInput ? descInput.value.trim() : currentTask.description,
+        status: statusSelect ? statusSelect.value : currentTask.status,
+        priority: prioritySelect ? prioritySelect.value : currentTask.priority,
+        due_date: dueInput && dueInput.value ? dueInput.value : null
+      };
+
+      const btn = el('editSaveBtn');
+      let originalText = '';
+      if (btn) {
+        originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+      }
+
+      try {
+        const res = await fetch('/api/v1/tasks/' + taskId, {
+          method: 'PUT',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || 'Failed to update task');
+        }
+
+        await loadTask();
+        toggleEdit(false);
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Failed to update task');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalText || 'Save';
+        }
+      }
+    }
+
+    const editToggleBtn = el('editToggleBtn');
+    const editSaveBtn = el('editSaveBtn');
+    const editCancelBtn = el('editCancelBtn');
+    const addCommentBtn = el('addCommentBtn');
+
+    if (editToggleBtn && editSaveBtn && editCancelBtn) {
+      editToggleBtn.addEventListener('click', () => {
+        if (currentTask) {
+          populateEditForm(currentTask);
+        }
+        toggleEdit(true);
+      });
+
+      editCancelBtn.addEventListener('click', () => {
+        if (currentTask) {
+          populateEditForm(currentTask);
+        }
+        toggleEdit(false);
+      });
+
+      editSaveBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        saveEdits();
+      });
+    }
+
+    if (addCommentBtn) {
+      addCommentBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        addComment();
+      });
+    }
+
+    // Subtask button event listener
+    const addSubtaskBtn = el('addSubtaskBtn');
+    if (addSubtaskBtn) {
+      addSubtaskBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        addSubtask();
+      });
+    }
+
+    // Relation button event listener
+    const addRelationBtn = el('addRelationBtn');
+    if (addRelationBtn) {
+      addRelationBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        addRelation();
+      });
+    }
+
+    // Time log button and input event listeners
+    const addTimeLogBtn = el('addTimeLogBtn');
+    const timeLogHoursInput = el('timeLogHours');
+
+    if (timeLogHoursInput) {
+      timeLogHoursInput.addEventListener('input', () => {
+        const hours = parseFloat(timeLogHoursInput.value);
+        if (addTimeLogBtn) {
+          addTimeLogBtn.disabled = isNaN(hours) || hours <= 0;
+        }
+      });
+    }
+
+    if (addTimeLogBtn) {
+      addTimeLogBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        addTimeLog();
+      });
+    }
+
+    async function loadTask() {
+      try {
+        const res = await fetch('/api/v1/tasks/' + taskId, { headers });
+        if (res.status === 401) {
+          localStorage.removeItem('access_token');
+          window.location = '/login';
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data) {
+          const detail = data && data.detail;
+          throw new Error(detail || 'Failed to load task');
+        }
+        renderTask(data);
+        showContent();
+      } catch (err) {
+        console.error(err);
+        showError(err.message || 'Failed to load task');
+      }
+    }
+
+    async function init() {
+      await loadCurrentUser();
+      await loadTask();
+    }
+
+    init();
+  })();
+</script>
+
+{% endblock %}

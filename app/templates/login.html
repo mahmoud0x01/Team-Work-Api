@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Sign in</h1>
+<form id="loginForm">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required />
+
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" required />
+
+  <button id="submitBtn" type="submit">Login</button>
+  <div id="msg" class="muted"></div>
+</form>
+<div class="muted">Don't have an account? <a href="/register">Register</a></div>
+<script>
+const form = document.getElementById('loginForm');
+const btn = document.getElementById('submitBtn');
+const msg = document.getElementById('msg');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  msg.textContent = '';
+  btn.disabled = true;
+  try {
+    const payload = {
+      email: document.getElementById('email').value.trim(),
+      password: document.getElementById('password').value
+    };
+    const res = await fetch('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(text || `Login failed (${res.status})`);
+    }
+    const data = await res.json();
+    // store token for later calls
+    localStorage.setItem('access_token', data.access_token);
+    msg.className = 'success';
+    msg.textContent = 'Logged in successfully! Redirecting...';
+    window.location = '/dashboard';
+  } catch (err) {
+    msg.className = 'error';
+    msg.textContent = err.message || 'Login failed';
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

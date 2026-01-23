@@ -1,0 +1,704 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* Expand base container for dashboard and remove card look */
+  .container {
+    max-width: 1200px;
+    background: transparent;
+    box-shadow: none;
+    padding: 24px;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+  }
+
+  .sidebar {
+    padding: 16px;
+    background: linear-gradient(180deg, #0e1633 0%, #0b132b 100%);
+    border-radius: 12px;
+    border: 1px solid #203061;
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+
+  .nav h2 {
+    font-size: 14px;
+    margin: 0 0 12px;
+    color: #b9c4ee;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #e8eefc;
+    border: 1px solid transparent;
+    font-weight: 500;
+  }
+
+  .nav a:hover {
+    background: #101a3f;
+    border-color: #2a366b;
+  }
+
+  .nav a.active {
+    background: linear-gradient(180deg, #1a2a66 0%, #162455 100%);
+    border-color: #2a366b;
+  }
+
+  .nav .icon {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .9;
+    flex-shrink: 0;
+  }
+
+  .nav .icon svg {
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+  }
+
+  .main {
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    background: radial-gradient(1200px 400px at 20% -10%, rgba(79, 124, 255, .25), transparent), #111836;
+    padding: 18px 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #203061;
+    gap: 16px;
+  }
+
+  .welcome {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .subtitle {
+    margin: 6px 0 0;
+    color: #95a2d9;
+    font-size: 13px;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #4f7cff;
+    color: white;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* Compact logout icon button to align with notification bell */
+  .logout-btn-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #1b254f;
+    color: white;
+    border: 1px solid #2a366b;
+    cursor: pointer;
+  }
+
+  .logout-btn-icon:hover {
+    background: #233066;
+  }
+
+  .btn.secondary {
+    background: #1b254f;
+    border: 1px solid #2a366b;
+    color: #cdd8ff;
+  }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .stat {
+    background: linear-gradient(145deg, #121b3d, #0f1430);
+    border: 1px solid #2a366b;
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: all 0.2s ease;
+  }
+
+  .stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+
+  .stat .label {
+    color: #95a2d9;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .stat .value {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+
+  /* Cards */
+  .card {
+    margin-top: 16px;
+    background: linear-gradient(145deg, #121b3d, #0f1430);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #2a366b;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease, transform 0.1s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .empty {
+    color: #95a2d9;
+    font-size: 14px;
+    padding: 16px 0;
+    text-align: center;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .item {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #171f44, #121a3a);
+    border: 1px solid #2a3a6b;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .item:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(to bottom, #4f7cff, #6c5ce7);
+    transition: all 0.3s ease;
+  }
+
+  .item:hover {
+    transform: translateX(4px);
+    background: linear-gradient(145deg, #1a2555, #141e44);
+    border-color: #3a4a7b;
+  }
+
+  .item:hover:before {
+    width: 5px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: capitalize;
+    border: none;
+  }
+
+  .pill.todo {
+    background: rgba(79, 124, 255, 0.15);
+    color: #6c9cff;
+  }
+
+  .pill.in_progress {
+    background: rgba(255, 193, 7, 0.15);
+    color: #ffd54f;
+  }
+
+  .pill.done {
+    background: rgba(76, 175, 80, 0.15);
+    color: #81c784;
+  }
+
+  .pill.completed {
+    background: rgba(76, 175, 80, 0.15);
+    color: #81c784;
+  }
+
+  /* Notifications */
+  .notification-bell {
+    position: relative;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #1b254f;
+    border: 1px solid #2a366b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .notification-bell:hover {
+    background: #233066;
+  }
+
+  .notification-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: #ff4757;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 10px;
+    min-width: 16px;
+    text-align: center;
+  }
+
+  .notification-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    width: 320px;
+    max-height: 400px;
+    overflow-y: auto;
+    background: #111836;
+    border: 1px solid #2a366b;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    z-index: 1000;
+    display: none;
+  }
+
+  .notification-dropdown.show {
+    display: block;
+  }
+
+  .notification-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #2a366b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .notification-header h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #e8eefc;
+  }
+
+  .notification-header button {
+    background: none;
+    border: none;
+    color: #8fb2ff;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .notification-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1b264c;
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .notification-item:last-child {
+    border-bottom: none;
+  }
+
+  .notification-item:hover {
+    background: #151c3b;
+    transform: translateX(2px);
+  }
+
+  .notification-time {
+    font-size: 11px;
+    color: #6f7aca;
+    margin-top: 4px;
+  }
+
+  .notification-empty {
+    padding: 24px;
+    text-align: center;
+    color: #6f7aca;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+      position: static;
+      max-height: none;
+    }
+
+    .stats {
+      grid-template-columns: 1fr;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav">
+      <h2>Navigation</h2>
+      <a href="/dashboard" class="active"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>Dashboard</a>
+      <a href="/projects" id="navProjects"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span>Projects</a>
+      <a href="/tasks" id="navTasks"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Tasks</a>
+      <a href="/kanban"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18"></rect><rect x="14" y="3" width="7" height="18"></rect></svg></span>Kanban Board</a>
+      <a href="/analytics"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>Analytics</a>
+      <a href="/teams" id="navTeam"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>Teams</a>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="header">
+      <div>
+        <h1 class="welcome">Welcome, <span id="username">...</span></h1>
+        <p class="subtitle">Here’s a quick overview of your work today.</p>
+      </div>
+      <div class="actions">
+        <div class="notification-bell" id="notificationBell">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+          <div class="notification-dropdown" id="notificationDropdown">
+            <div class="notification-header">
+              <h3>Notifications</h3>
+              <button id="clearNotifications">Clear all</button>
+            </div>
+            <div id="notificationList">
+              <div class="notification-empty">No notifications</div>
+            </div>
+          </div>
+        </div>
+        <div class="logout-btn-icon" id="logoutBtn" title="Logout" aria-label="Logout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="label">My Open Tasks</div>
+        <div class="value" id="statMyTasks">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Projects</div>
+        <div class="value" id="statProjects">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Due in 24h</div>
+        <div class="value" id="statDueSoon">0</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2 style="margin:0 0 8px; font-size:16px;">Your Tasks</h2>
+        <div id="tasksEmpty" class="empty">No tasks assigned yet.</div>
+        <div id="tasksList" class="list" style="display:none;"></div>
+      </section>
+      <section class="card">
+        <h2 style="margin:0 0 8px; font-size:16px;">Projects</h2>
+        <div id="projectsEmpty" class="empty">No projects yet.</div>
+        <div id="projectsList" class="list" style="display:none;"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const token = localStorage.getItem('access_token');
+    if (!token) { window.location = '/login'; return; }
+
+    const authHeaders = { 'Authorization': 'Bearer ' + token };
+    const usernameEl = document.getElementById('username');
+    const tasksList = document.getElementById('tasksList');
+    const tasksEmpty = document.getElementById('tasksEmpty');
+    const projectsList = document.getElementById('projectsList');
+    const projectsEmpty = document.getElementById('projectsEmpty');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const statMyTasks = document.getElementById('statMyTasks');
+    const statProjects = document.getElementById('statProjects');
+    const statDueSoon = document.getElementById('statDueSoon');
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('access_token');
+      window.location = '/login';
+    });
+
+    async function fetchJSON(url, opts = {}) {
+      const res = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), ...authHeaders } });
+      if (res.status === 401) { localStorage.removeItem('access_token'); window.location = '/login'; return null; }
+      if (!res.ok) throw new Error('Request failed');
+      return res.json();
+    }
+
+    function countDueSoon(tasks) {
+      const now = new Date();
+      const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      return tasks.filter(t => t.due_date && new Date(t.due_date) <= in24h && new Date(t.due_date) >= now && (!t.status || String(t.status).toLowerCase() !== 'done')).length;
+    }
+
+    function filterDueSoon(tasks) {
+      const now = new Date();
+      const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      return tasks.filter(t => t.due_date && new Date(t.due_date) <= in24h && new Date(t.due_date) >= now);
+    }
+
+    async function init(force) {
+      try {
+        const me = await fetchJSON('/api/v1/users/me');
+        if (!me) return;
+        usernameEl.textContent = me.username || me.email;
+      } catch (e) {
+        usernameEl.textContent = 'User';
+      }
+
+      try {
+        const myTasks = await fetchJSON('/api/v1/tasks/?limit=50');
+        const dueSoonTasks = myTasks ? filterDueSoon(myTasks) : [];
+
+        if (dueSoonTasks.length > 0) {
+          tasksEmpty.style.display = 'none';
+          tasksList.style.display = 'flex';
+          tasksList.innerHTML = dueSoonTasks.slice(0, 10).map(t => `
+          <div class="item" style="cursor:pointer;" onclick="window.location.href='/task-detail?id=${t.id}'">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:600; color:#e8eefc; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.title}</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+                  <span class="pill ${t.status ? String(t.status).toLowerCase().replace(/\\s+/g, '') : ''}">
+                    ${t.status || 'No Status'}
+                  </span>
+                  <span style="color:#95a2d9; font-size:12px; display:flex; align-items:center; gap:4px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    ${Math.ceil((new Date(t.due_date) - new Date()) / (1000 * 60 * 60))}h left
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+          statMyTasks.textContent = myTasks.length;
+          statDueSoon.textContent = dueSoonTasks.length;
+        } else {
+          statMyTasks.textContent = '0';
+          statDueSoon.textContent = '0';
+        }
+      } catch (e) { /* show empty */ }
+
+      try {
+        const projects = await fetchJSON('/api/v1/projects');
+        if (Array.isArray(projects) && projects.length) {
+          projectsEmpty.style.display = 'none';
+          projectsList.style.display = 'flex';
+          projectsList.innerHTML = projects.slice(0, 5).map(p => `
+          <div class="item" style="cursor: pointer; padding-right: 40px; position: relative;" onclick="window.location.href='/project-detail?id=${p.id}'">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:600; color:#e8eefc; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
+                ${p.description ? `<div style="color:#95a2d9; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.description}</div>` : ''}
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute; right:16px; top:50%; transform:translateY(-50%); color:#95a2d9;">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </div>
+        `).join('');
+          statProjects.textContent = projects.length;
+        } else {
+          statProjects.textContent = '0';
+        }
+      } catch (e) { /* show empty */ }
+    }
+
+    // ==================== NOTIFICATIONS ====================
+    const notificationBell = document.getElementById('notificationBell');
+    const notificationBadge = document.getElementById('notificationBadge');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const notificationList = document.getElementById('notificationList');
+    const clearNotifications = document.getElementById('clearNotifications');
+
+    function timeAgo(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const seconds = Math.floor((now - date) / 1000);
+      if (seconds < 60) return 'Just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return minutes + 'm ago';
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return hours + 'h ago';
+      const days = Math.floor(hours / 24);
+      return days + 'd ago';
+    }
+
+    async function loadNotifications() {
+      try {
+        const data = await fetchJSON('/api/v1/notifications/');
+        if (!data) return;
+
+        const notifications = data.notifications || [];
+        const unreadCount = data.unread_count || 0;
+
+        if (unreadCount > 0) {
+          notificationBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+          notificationBadge.style.display = 'block';
+        } else {
+          notificationBadge.style.display = 'none';
+        }
+
+        if (notifications.length === 0) {
+          notificationList.innerHTML = '<div class="notification-empty">No notifications</div>';
+        } else {
+          notificationList.innerHTML = notifications.slice(0, 10).map(n => {
+            const type = n.type || '';
+            const icon = type === 'task_assigned' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' :
+                         type === 'task_updated' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' :
+                         type === 'comment_added' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' :
+                         type === 'task_due_soon' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>';
+            return `
+              <div class="notification-item" data-id="${n.id}" data-type="${type}" data-task-id="${n.task_id || ''}">
+                <div style="display:flex; align-items:center; justify-content:center; width:20px; height:20px; flex-shrink:0; color:#8fb2ff;">${icon}</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="white-space:normal;">${n.message}</div>
+                  <div class="notification-time">${timeAgo(n.created_at)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          // Make notifications clickable and navigate to related task (if any)
+          Array.from(notificationList.getElementsByClassName('notification-item')).forEach(item => {
+            item.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              const id = item.getAttribute('data-id');
+              const taskId = item.getAttribute('data-task-id');
+
+              if (id) {
+                try {
+                  await fetch('/api/v1/notifications/' + id, {
+                    method: 'DELETE',
+                    headers: authHeaders
+                  });
+                } catch (err) {
+                  console.error('Failed to delete notification:', err);
+                }
+              }
+
+              if (taskId) {
+                window.location.href = '/task-detail?id=' + taskId;
+              }
+            });
+          });
+        }
+      } catch (e) {
+        console.error('Failed to load notifications:', e);
+      }
+    }
+
+    notificationBell.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notificationDropdown.classList.toggle('show');
+      if (notificationDropdown.classList.contains('show')) {
+        loadNotifications();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!notificationBell.contains(e.target)) {
+        notificationDropdown.classList.remove('show');
+      }
+    });
+
+    clearNotifications.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        await fetch('/api/v1/notifications/', {
+          method: 'DELETE',
+          headers: authHeaders
+        });
+        notificationList.innerHTML = '<div class="notification-empty">No notifications</div>';
+        notificationBadge.style.display = 'none';
+      } catch (e) {
+        console.error('Failed to clear notifications:', e);
+      }
+    });
+
+    // Load notifications on page load
+    loadNotifications();
+
+    init();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,560 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* Dark theme match */
+  .container {
+    max-width: 1200px;
+    background: transparent;
+    box-shadow: none;
+    padding: 24px;
+  }
+
+  .surface {
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  }
+
+  .muted {
+    color: #95a2d9;
+  }
+
+  .accent {
+    color: #8fb2ff;
+  }
+
+  .btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #4f7cff;
+    color: white;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .btn.secondary {
+    background: #1b254f;
+    color: #cdd8ff;
+    border: 1px solid #2a366b;
+  }
+
+  .pageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    background: radial-gradient(1200px 400px at 20% -10%, rgba(79, 124, 255, .25), transparent), #111836;
+    border: 1px solid #203061;
+  }
+
+  .pageTitle {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .list {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .teamCard {
+    padding: 16px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    border: 1px solid #2a366b;
+  }
+
+  .teamCard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .teamTitle {
+    margin: 0 0 6px;
+    font-weight: 800;
+    font-size: 18px;
+    color: #e8eefc;
+  }
+
+  .teamDesc {
+    margin: 0 0 12px 0;
+    color: #95a2d9;
+    font-size: 14px;
+  }
+
+  .teamMeta {
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+    color: #7a85b1;
+  }
+
+  .memberCount {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .teamActions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .btn-icon {
+    padding: 6px;
+    min-width: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Modal shared */
+  .modalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  .modal {
+    width: 520px;
+    max-width: 92vw;
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+    overflow: hidden;
+  }
+
+  .modalHeader {
+    padding: 14px 16px;
+    border-bottom: 1px solid #203061;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modalTitle {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .modalBody {
+    padding: 16px;
+  }
+
+  .row {
+    margin-bottom: 12px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #b9c4ee;
+  }
+
+  input[type="text"],
+  textarea,
+  select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #2a366b;
+    background: #0f1430;
+    color: #e8eefc;
+  }
+
+  textarea {
+    min-height: 88px;
+    resize: vertical;
+  }
+
+  .modalActions {
+    padding: 14px 16px;
+    border-top: 1px solid #203061;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+</style>
+
+<style>
+  /* Sidebar layout to match dashboard */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    min-height: calc(100vh - 48px);
+    align-items: start;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 16px;
+    background: #111836;
+    border: 1px solid #203061;
+    border-radius: 12px;
+  }
+
+  .nav h2 {
+    font-size: 14px;
+    margin: 0 0 12px;
+    color: #b9c4ee;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #e8eefc;
+    border: 1px solid transparent;
+    font-weight: 500;
+  }
+
+  .nav a:hover {
+    background: #101a3f;
+    border-color: #2a366b;
+  }
+
+  .nav a.active {
+    background: linear-gradient(180deg, #1a2a66 0%, #162455 100%);
+    border-color: #2a366b;
+  }
+
+  .nav .icon {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .9;
+    flex-shrink: 0;
+  }
+
+  .nav .icon svg {
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+  }
+
+  @media (max-width: 1024px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+      position: static;
+      max-height: none;
+    }
+  }
+</style>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav">
+      <h2>Navigation</h2>
+      <a href="/dashboard"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>Dashboard</a>
+      <a href="/projects"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span>Projects</a>
+      <a href="/tasks" id="navTasks"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Tasks</a>
+      <a href="/kanban"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18"></rect><rect x="14" y="3" width="7" height="18"></rect></svg></span>Kanban Board</a>
+      <a href="/analytics"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>Analytics</a>
+      <a href="/teams" class="active"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>Teams</a>
+    </div>
+  </aside>
+  <main>
+    <div class="surface pageHeader">
+      <h1 class="pageTitle">Teams</h1>
+      <div class="actions">
+        <button class="btn secondary" id="joinTeamBtn">Join Team</button>
+        <button class="btn" id="createTeamBtn">Create Team</button>
+      </div>
+    </div>
+
+    <div id="emptyState" class="surface" style="display:none; padding:18px; margin-top:16px;">No teams yet</div>
+    <div id="teamsList" class="list" style="display:none;"></div>
+  </main>
+</div>
+
+<!-- Create Team Modal -->
+<div id="createTeamModal" class="modalOverlay">
+  <div class="modal">
+    <div class="modalHeader">
+      <h3 class="modalTitle">Create Team</h3>
+      <button class="btn secondary" id="closeCreateTeam">Close</button>
+    </div>
+    <div class="modalBody">
+      <div class="row">
+        <label for="teamName">Team Name</label>
+        <input id="teamName" type="text" placeholder="e.g., Engineering" />
+      </div>
+      <div class="row">
+        <label for="teamDesc">Description</label>
+        <textarea id="teamDesc" placeholder="What is this team about?"></textarea>
+      </div>
+    </div>
+    <div class="modalActions">
+      <button class="btn secondary" id="cancelCreateTeam">Cancel</button>
+      <button class="btn" id="submitCreateTeam">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Join Team Modal -->
+<div id="joinTeamModal" class="modalOverlay">
+  <div class="modal">
+    <div class="modalHeader">
+      <h3 class="modalTitle">Join Team</h3>
+      <button class="btn secondary" id="closeJoinTeam">Close</button>
+    </div>
+    <div class="modalBody">
+      <div class="row">
+        <label for="joinTeamId">join Team</label>
+        <input id="joinTeamId" type="text" placeholder="Enter Team Invitation code" />
+      </div>
+    </div>
+    <div class="modalActions">
+      <button class="btn secondary" id="cancelJoinTeam">Cancel</button>
+      <button class="btn" id="submitJoinTeam">Join</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const token = localStorage.getItem('access_token');
+    if (!token) { window.location = '/login'; return; }
+    const authHeaders = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+    const list = document.getElementById('teamsList');
+    const empty = document.getElementById('emptyState');
+    const createBtn = document.getElementById('createTeamBtn');
+    const joinBtn = document.getElementById('joinTeamBtn');
+
+    const createModal = document.getElementById('createTeamModal');
+    const closeCreate = document.getElementById('closeCreateTeam');
+    const cancelCreate = document.getElementById('cancelCreateTeam');
+    const submitCreate = document.getElementById('submitCreateTeam');
+    const teamName = document.getElementById('teamName');
+    const teamDesc = document.getElementById('teamDesc');
+
+    const joinModal = document.getElementById('joinTeamModal');
+    const closeJoin = document.getElementById('closeJoinTeam');
+    const cancelJoin = document.getElementById('cancelJoinTeam');
+    const submitJoin = document.getElementById('submitJoinTeam');
+    const joinTeamId = document.getElementById('joinTeamId');
+
+    function openModal(m) { m.style.display = 'flex'; }
+    function closeModal(m) { m.style.display = 'none'; }
+
+    createBtn.addEventListener('click', () => openModal(createModal));
+    joinBtn.addEventListener('click', () => openModal(joinModal));
+    closeCreate.addEventListener('click', () => closeModal(createModal));
+    cancelCreate.addEventListener('click', () => closeModal(createModal));
+    closeJoin.addEventListener('click', () => closeModal(joinModal));
+    cancelJoin.addEventListener('click', () => closeModal(joinModal));
+    createModal.addEventListener('click', e => { if (e.target === createModal) closeModal(createModal) });
+    joinModal.addEventListener('click', e => { if (e.target === joinModal) closeModal(joinModal) });
+
+    async function fetchJSON(url, opts = {}) {
+      const res = await fetch(url, { ...opts, headers: { ...authHeaders, ...(opts.headers || {}) } });
+      if (res.status === 401) { localStorage.removeItem('access_token'); window.location = '/login'; return null; }
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function loadTeams() {
+      try {
+        const teams = await fetchJSON('/api/v1/teams/my-teams');
+        if (!teams || !teams.length) {
+          empty.style.display = 'block';
+          list.style.display = 'none';
+          list.innerHTML = '';
+          return;
+        }
+        empty.style.display = 'none';
+        list.style.display = 'grid';
+        // First, get member counts and user info for all teams
+        const teamsWithMembers = await Promise.all(teams.map(async team => {
+          try {
+            const members = await fetchJSON(`/api/v1/teams/${team.id}/members`);
+            return {
+              ...team,
+              members: Array.isArray(members) ? members : [],
+              memberCount: Array.isArray(members) ? members.length : 0
+            };
+          } catch (e) {
+            return {
+              ...team,
+              members: [],
+              memberCount: 0
+            };
+          }
+        }));
+
+        function getRoleBadge(role) {
+          const colors = {
+            'admin': 'background: rgba(255, 59, 48, 0.15); color: #ff9a9a;',
+            'manager': 'background: rgba(255, 149, 0, 0.15); color: #ffc46b;',
+            'member': 'background: rgba(79, 124, 255, 0.15); color: #8fb2ff;'
+          };
+          return colors[role] || colors['member'];
+        }
+
+        // Get current user ID from token
+        let currentUserId = null;
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          currentUserId = payload.sub;
+        } catch (e) { }
+
+        // Then render the teams with their member counts and roles
+        list.innerHTML = teamsWithMembers.map(team => {
+          const isCreator = team.created_by === currentUserId || String(team.created_by) === currentUserId;
+          return `
+          <div class="surface teamCard" data-team-id="${team.id}">
+            <a href="/team-detail?id=${team.id}" class="teamTitle" style="display: block; text-decoration: none; color: inherit; cursor: pointer;">${team.name}</a>
+            ${team.description ? `<p class="teamDesc">${team.description}</p>` : ''}
+            <div class="teamMeta">
+              <span class="memberCount" title="Team members">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                ${team.memberCount} member${team.memberCount !== 1 ? 's' : ''}
+              </span>
+              ${isCreator ? '<span style="font-size:11px; color:#7ae582;">👑 Creator</span>' : ''}
+            </div>
+            ${team.members.length > 0 ? `
+              <div style="margin-top: 12px;">
+                <div style="font-size: 12px; color: #95a2d9; margin-bottom: 8px; text-transform: uppercase;">Members & Roles</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  ${team.members.map(m => {
+            const memberRole = m.role || 'member';
+            const userId = m.user ? m.user.id : m.user_id;
+            const username = m.user ? m.user.username : 'User #' + m.user_id;
+            return `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #1b254f; border-radius: 6px; border: 1px solid #2a366b;">
+                      <span style="font-size: 13px; color: #e8eefc;">${username}</span>
+                      ${isCreator ? `
+                        <select class="role-select" data-team-id="${team.id}" data-user-id="${userId}" style="padding: 4px 8px; font-size: 11px; border-radius: 4px; border: 1px solid #3a4a8b; background: #0f1430; color: #e8eefc; cursor: pointer;">
+                          <option value="admin" ${memberRole === 'admin' ? 'selected' : ''}>Admin</option>
+                          <option value="manager" ${memberRole === 'manager' ? 'selected' : ''}>Manager</option>
+                          <option value="member" ${memberRole === 'member' ? 'selected' : ''}>Member</option>
+                        </select>
+                      ` : `
+                        <span style="padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; ${getRoleBadge(memberRole)}">${memberRole}</span>
+                      `}
+                    </div>`;
+          }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          <div class="teamActions">
+            <button class="btn btn-sm secondary copy-invite" data-team-id="${team.id}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              invite code
+            </button>
+          </div>
+        </div>
+      `}).join('');
+
+        // Add event listener for role changes
+        document.querySelectorAll('.role-select').forEach(select => {
+          select.addEventListener('change', async (e) => {
+            const teamId = e.target.dataset.teamId;
+            const userId = e.target.dataset.userId;
+            const newRole = e.target.value;
+
+            try {
+              await fetch(`/api/v1/teams/${teamId}/members/${userId}/role?role=${newRole}`, {
+                method: 'PATCH',
+                headers: authHeaders
+              });
+            } catch (err) {
+              alert('Failed to update role');
+              loadTeams(); // Reload to reset
+            }
+          });
+        });
+
+      } catch (e) {
+        empty.textContent = 'Failed to load teams';
+        empty.style.display = 'block';
+        list.style.display = 'none';
+      }
+    }
+
+    submitCreate.addEventListener('click', async () => {
+      const name = teamName.value.trim();
+      const description = teamDesc.value.trim();
+      if (!name) { alert('Team name required'); return; }
+      try {
+        await fetchJSON('/api/v1/teams/', { method: 'POST', body: JSON.stringify({ name, description }) });
+        closeModal(createModal);
+        await loadTeams();
+      } catch (e) { alert(e.message || 'Failed to create team'); }
+    });
+
+    submitJoin.addEventListener('click', async () => {
+      const team_id = parseInt((joinTeamId.value || '').trim(), 10);
+      if (!team_id) { alert('Enter a valid Team ID'); return; }
+      try {
+        await fetchJSON('/api/v1/teams/join', { method: 'POST', body: JSON.stringify({ team_id }) });
+        closeModal(joinModal);
+        await loadTeams();
+      } catch (e) { alert(e.message || 'Failed to join team'); }
+    });
+
+    // Handle click on copy team ID button
+    document.addEventListener('click', async (e) => {
+      if (e.target.closest('.copy-invite')) {
+        const button = e.target.closest('.copy-invite');
+        const teamId = button.dataset.teamId;
+        try {
+          await navigator.clipboard.writeText(teamId);
+          alert(`Team ID ${teamId} copied to clipboard!`);
+        } catch (error) {
+          console.error('Failed to copy team ID:', error);
+          alert('Failed to copy team ID. Please try again.');
+        }
+      }
+    });
+
+    loadTeams();
+  })();
+</script>
+{% endblock %}
